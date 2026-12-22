@@ -1145,7 +1145,7 @@ ambiguity by measuring the change caused by the fire:
 <h2>Workflow overview</h2>
 
 <ol>
-  <li><strong>Acquire imagery</strong> — download cloud-free Sentinel-2 L2A scenes for pre- and post-fire dates from Copernicus Open Access Hub or Google Earth Engine. L2A = surface reflectance, already atmospherically corrected.</li>
+  <li><strong>Acquire imagery</strong> — download cloud-free Sentinel-2 L2A scenes for pre- and post-fire dates from Copernicus Data Space or Google Earth Engine. L2A = surface reflectance, already atmospherically corrected.</li>
   <li><strong>Mask clouds</strong> — use the Sentinel-2 Scene Classification Layer (SCL) to remove clouds, cloud shadows, and water bodies.</li>
   <li><strong>Compute NBR</strong> — load Band 8 (NIR) and Band 12 (SWIR2), scale reflectance values, and apply the NBR formula for both dates.</li>
   <li><strong>Compute dNBR</strong> — subtract post-fire NBR from pre-fire NBR. Positive values indicate burned area.</li>
@@ -1339,7 +1339,7 @@ indicates terrestrial runoff, river inflow, or organic decomposition.
 <h2>Workflow overview</h2>
 
 <ol>
-  <li><strong>Download Sentinel-2 L2A</strong> — use Copernicus Open Access Hub or Google Earth Engine. L2A (surface reflectance) is required — L1C (TOA) is not suitable without further correction.</li>
+  <li><strong>Download Sentinel-2 L2A</strong> — use Copernicus Data Space or Google Earth Engine. L2A (surface reflectance) is required — L1C (TOA) is not suitable without further correction.</li>
   <li><strong>Mask clouds and land</strong> — use the Scene Classification Layer (SCL) to keep only water pixels (class 6). Also apply an NDWI mask as backup.</li>
   <li><strong>Compute water quality indices</strong> — calculate NDWI, Chl-a 2BDA, turbidity/TSM, and CDOM. Apply the water mask to all outputs.</li>
   <li><strong>Validate against in-situ data</strong> — extract satellite-derived values at the coordinates and dates of field measurements. Calculate RMSE, MAE, and R².</li>
@@ -1372,22 +1372,25 @@ indicates terrestrial runoff, river inflow, or organic decomposition.
     codeSnippet: `
 import numpy as np
 import rasterio
+from rasterio.enums import Resampling
 
-def load_band(path, scale=10000.0):
+def load_band(path, scale=10000.0, shape=None):
+    # shape resamples the band to that grid while reading
     with rasterio.open(path) as src:
-        data = src.read(1).astype(float) / scale
-        return data, src.profile
+        data = src.read(1, out_shape=shape, resampling=Resampling.bilinear)
+        return data.astype(float) / scale, src.profile
 
-# Load Sentinel-2 L2A bands (10m)
+# Load Sentinel-2 L2A bands (all covering the same tile or extent)
 B2, profile = load_band("B02_10m.tif")   # Blue  490nm
 B3, _       = load_band("B03_10m.tif")   # Green 560nm
 B4, _       = load_band("B04_10m.tif")   # Red   665nm
-B5, _       = load_band("B05_10m.tif")   # RE1   705nm (resampled from 20m)
 B8, _       = load_band("B08_10m.tif")   # NIR   842nm
+B5, _       = load_band("B05_20m.tif", shape=B4.shape)   # RE1 705nm, 20m → 10m
 
-# Load SCL and build water mask
+# Load SCL (20m → 10m) and build water mask
+# Nearest neighbour keeps class codes intact; averaging would invent classes
 with rasterio.open("SCL_20m.tif") as src:
-    scl = src.read(1)
+    scl = src.read(1, out_shape=B4.shape, resampling=Resampling.nearest)
 
 ndwi       = (B3 - B8) / (B3 + B8 + 1e-10)
 water_mask = (scl == 6) & (ndwi > 0.1)

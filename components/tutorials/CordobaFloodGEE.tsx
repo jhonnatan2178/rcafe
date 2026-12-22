@@ -616,7 +616,7 @@ export default function CordobaFloodGEE() {
           {[
             ["Flood Mapping with SAR — Full Tutorial","Deep dive into the SAR backscatter threshold approach used as the core of this analysis.","/tutorial/python-flood-risk"],
             ["Water Quality Monitoring","Apply GEE to map coastal and river water quality — relevant for the Sinú River post-flood contamination.","/tutorial/water-quality"],
-            ["Land Cover Classification","Use GEE + Random Forest to map land cover change in Córdoba before and after the flood.","/tutorial/land-cover-classification"],
+            ["Wildfire Burn Severity","Use the same before-and-after approach to map fire damage with Sentinel-2.","/tutorial/r-wildfire-nbr"],
           ].map(([title,desc,href],i) => (
             <a key={i} href={href} style={s.nextCard}>
               <div style={s.nextTitle}>{title}</div>
