@@ -589,7 +589,7 @@ const s = {
   // bands
   bandBox: { background:"#F9FAFB", border:"1px solid #E5E7EB", borderRadius:10, padding:"16px 20px", marginBottom:24 },
   bandTitle: { fontWeight:600, fontSize:14, marginBottom:14, color:"#111827" },
-  bandGrid: { display:"grid", gridTemplateColumns:"repeat(6,1fr)", gap:8 },
+  bandGrid: { display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(90px,1fr))", gap:8 },
   bandCard: { borderRadius:8, padding:"10px 6px", textAlign:"center", background:"#fff" },
   bandName: { fontSize:12, fontWeight:600, color:"#111", marginBottom:2 },
   bandS2: { fontSize:11, color:"#6B7280", marginBottom:2 },

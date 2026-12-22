@@ -45,7 +45,7 @@ export function TutorialCard({ tutorial }: { tutorial: Tutorial }) {
           to={`/tutorial/${tutorial.id}`}
           className="inline-block text-emerald-600 font-semibold hover:text-emerald-700 transition-colors"
         >
-          Seguir leyendo →
+          Read more →
         </Link>
 
       </div>

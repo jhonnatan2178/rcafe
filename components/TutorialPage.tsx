@@ -17,7 +17,6 @@ const VectorVsRaster  = lazy(() => import("./tutorials/VectorVsRaster"));
 const CRSExplained    = lazy(() => import("./tutorials/CRSExplained"));
 const FloodRisk       = lazy(() => import("./tutorials/FloodRisk"));
 const WildfireNBR     = lazy(() => import("./tutorials/WildfireNBR"));
-const WaterQuality    = lazy(() => import("./tutorials/WaterQuality"));
 const CordobaFloodGEE = lazy(() => import("./tutorials/CordobaFloodGEE"));
 const PyqgisAI        = lazy(() => import("./tutorials/Pyqgisai"));
 const SqlBasicsToExpert = lazy(() => import("./tutorials/SqlBasicsToExpert"));
@@ -28,7 +27,6 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
   "crs-explained":        CRSExplained,
   "python-flood-risk":    FloodRisk,
   "r-wildfire-nbr":       WildfireNBR,
-  "water-quality":        WaterQuality,
   "cordoba-gee":          CordobaFloodGEE,
   "pyqgis-ai":            PyqgisAI,
   "sql-basics-to-expert": SqlBasicsToExpert,

@@ -21,9 +21,9 @@ If you're new to the world of GIS, you're probably wondering:
 </p>
 <div>&nbsp;</div>
 <ul>
-  <li style="text-align:center;">Where do I start?</li>
-  <li style="text-align:center;">What tools should I learn?</li>
-  <li style="text-align:center;">Which language is better?</li>
+  <li>Where do I start?</li>
+  <li>What tools should I learn?</li>
+  <li>Which language is better?</li>
 </ul>
 <div>&nbsp;</div>
 <p>
@@ -595,23 +595,85 @@ gdf = gdf.to_crs("EPSG:4326")
     createdAt: "2026-02-23",
     image: "/images/tutorials/spatial.jpg",
     content: `
-# First Spatial Analysis
+<p>
+In this tutorial you'll complete a small but real spatial analysis: load a map of the
+world's countries, select South America, calculate population density, and map the result.
+The data loads directly from the web, so there is nothing to download first.
+</p>
 
-Workflow:
-1. Load shapefile
-2. Inspect attributes
-3. Plot
-4. Filter by condition
+<h2>What you need</h2>
+<p>
+The <code>gis</code> environment from <a href="/tutorial/gis-foundations">Tutorial 01</a>,
+or a fresh install:
+</p>
+<pre><code>pip install geopandas matplotlib</code></pre>
+
+<h2>The workflow</h2>
+<ol>
+  <li><strong>Load</strong> — <code>read_file()</code> opens shapefiles, GeoPackages, GeoJSON, and URLs. The result is a GeoDataFrame: a table with one geometry per row.</li>
+  <li><strong>Inspect</strong> — check the columns, the number of rows, and the CRS before doing anything else.</li>
+  <li><strong>Filter</strong> — select rows by attribute, exactly as you would in pandas.</li>
+  <li><strong>Measure</strong> — reproject to an equal-area CRS, then calculate area and density.</li>
+  <li><strong>Map</strong> — colour each country by its density and save the figure.</li>
+</ol>
+
+<h2>Why reproject before measuring?</h2>
+<p>
+The data arrives in EPSG:4326, where coordinates are in degrees. An area in square degrees
+has no useful meaning. EPSG:6933 is a global equal-area projection in metres, so dividing
+by 1,000,000 gives square kilometres. See
+<a href="/tutorial/crs-explained">Tutorial 03</a> for more on choosing a CRS.
+</p>
+
+<h2>Try it yourself</h2>
+<ul>
+  <li>Change the continent to <code>"Africa"</code> or <code>"Europe"</code>.</li>
+  <li>Keep only countries with more than 20 million people.</li>
+  <li>Calculate the areas without reprojecting and compare the numbers.</li>
+</ul>
+
+<p>
+These boundaries are simplified for world maps, so expect areas to differ slightly from
+official figures.
+</p>
+
+<h2>Full script</h2>
 `,
     codeSnippet: `
 import geopandas as gpd
 import matplotlib.pyplot as plt
 
-gdf = gpd.read_file("data.shp")
+# 1. Load country boundaries (Natural Earth, public domain)
+URL = (
+    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+    "master/geojson/ne_110m_admin_0_countries.geojson"
+)
+countries = gpd.read_file(URL)[["NAME", "CONTINENT", "POP_EST", "geometry"]]
 
-filtered = gdf[gdf["population"] > 100000]
+# 2. Inspect
+print(countries.head())
+print("CRS:", countries.crs)
+print("Rows:", len(countries))
 
-filtered.plot()
+# 3. Filter by attribute
+south_america = countries[countries["CONTINENT"] == "South America"].copy()
+
+# 4. Measure: reproject to an equal-area CRS first
+equal_area = south_america.to_crs("EPSG:6933")
+south_america["area_km2"] = equal_area.area / 1e6
+south_america["density"] = south_america["POP_EST"] / south_america["area_km2"]
+
+table = south_america[["NAME", "area_km2", "density"]]
+print(table.sort_values("density", ascending=False).round(1).to_string(index=False))
+
+# 5. Map the result
+ax = south_america.plot(
+    column="density", cmap="YlGn", edgecolor="black", linewidth=0.5,
+    legend=True, legend_kwds={"label": "People per km²"}, figsize=(7, 8),
+)
+ax.set_title("Population density in South America")
+ax.set_axis_off()
+plt.savefig("population_density.png", dpi=150, bbox_inches="tight")
 plt.show()
 `
   },
@@ -1179,7 +1241,7 @@ print("Saved: burn_severity.tif")
     title: 'Python: Coastal Water Quality Monitoring with Sentinel-2',
     description: 'Map chlorophyll-a, turbidity, and CDOM from satellite optical data.',
     language: Language.PYTHON,
-    category: "Flood Modeling",
+    category: "Water Quality",
     level: "Intermediate",
     createdAt: "2026-02-26",
     image: "/images/tutorials/waterquality.jpg",
@@ -1534,7 +1596,7 @@ WHERE sample_date >= '2026-01-01' AND sample_date < '2026-02-01';
   category: "Risk & Decision Analysis",
   level: "Intermediate",
   createdAt: "2026-07-16",
-  image: "/images/tutorials/risk-analysis.jpg",
+  image: "/images/tutorials/risk-analysis.svg",
   content: `
 <p>
 Every monitoring pipeline on this site — a flood extent map, a burn severity index,
@@ -1758,7 +1820,7 @@ print("Risk map exported — pixel values: 1=Low, 2=Medium, 3=High")
   category: "Risk & Decision Analysis",
   level: "Intermediate",
   createdAt: "2026-07-17",
-  image: "/images/tutorials/decision-analysis.jpg",
+  image: "/images/tutorials/decision-analysis.svg",
   content: `
 <p>
 Tutorial 01 gave us a way to <em>score</em> risk: probability times consequence,
@@ -1978,7 +2040,7 @@ print(f"P(keep_open turns out to be the wrong call) = {p_wrong_call:.1%}")
   category: "Risk & Decision Analysis",
   level: "Intermediate",
   createdAt: "2026-07-18",
-  image: "/images/tutorials/hhm.jpg",
+  image: "/images/tutorials/hhm.svg",
   content: `
 <p>
 Tutorials 01 and 02 assumed the scenario list already existed: a hazard
@@ -2200,7 +2262,7 @@ for item, branches in sorted(register.items(), key=lambda kv: -len(kv[1])):
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-19",
-  image: "/images/tutorials/multiobjective-tradeoff.jpg",
+  image: "/images/tutorials/multiobjective-tradeoff.svg",
   content: `
 <p>
 Tutorial 02 folded a decision tree down to a single expected value — which
@@ -2405,7 +2467,7 @@ else:
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-20",
-  image: "/images/tutorials/uncertainty-sensitivity.jpg",
+  image: "/images/tutorials/uncertainty-sensitivity.svg",
   content: `
 <p>
 Every tutorial in this series so far has rested on a model: a hazard
@@ -2631,7 +2693,7 @@ for name in params:
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-21",
-  image: "/images/tutorials/risk-filtering-ranking.jpg",
+  image: "/images/tutorials/risk-filtering-ranking.svg",
   content: `
 <p>
 Tutorial 03's HHM tree does its job well — often too well. Decompose a real
@@ -2854,7 +2916,7 @@ for item, p in sorted(priority.items(), key=lambda kv: -kv[1]):
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-22",
-  image: "/images/tutorials/extreme-events-pmrm.jpg",
+  image: "/images/tutorials/extreme-events-pmrm.svg",
   content: `
 <p>
 Tutorial 04's Surrogate Worth Trade-off method quietly assumed each objective
@@ -3072,7 +3134,7 @@ for name, damage in [("Policy A", damage_A), ("Policy B", damage_B)]:
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-23",
-  image: "/images/tutorials/multiobjective-decision-trees.jpg",
+  image: "/images/tutorials/multiobjective-decision-trees.svg",
   content: `
 <p>
 This tutorial is where three earlier ones converge. Tutorial 02 built a
@@ -3268,7 +3330,7 @@ for name, point in candidates.items():
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-24",
-  image: "/images/tutorials/multiobjective-risk-impact.jpg",
+  image: "/images/tutorials/multiobjective-risk-impact.svg",
   content: `
 <p>
 Every tutorial in this series so far has quietly treated a decision as a
@@ -3467,7 +3529,7 @@ for p in paths:
   category: "Risk & Decision Analysis",
   level: "Advanced",
   createdAt: "2026-07-25",
-  image: "/images/tutorials/statistics-of-extremes.jpg",
+  image: "/images/tutorials/statistics-of-extremes.svg",
   content: `
 <p>
 Tutorial 07 left <code>f4</code> — PMRM's conditional expectation of the
@@ -3662,7 +3724,7 @@ print(f"Reference 'true' f4 at that threshold: {true_f4_extreme:.2f}")
   category: "Risk & Decision Analysis",
   level: "Intermediate to Advanced",
   createdAt: "2026-07-26",
-  image: "/images/tutorials/guiding-principles.jpg",
+  image: "/images/tutorials/guiding-principles.svg",
   content: `
 <p>
 In 2012, after three decades of methodology — HHM, PMRM, MMIAM, decision
