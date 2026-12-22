@@ -1182,9 +1182,14 @@ import rasterio
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
-def load_band(path):
+# Raw L2A values need an offset of -1000 from processing baseline 04.00 onwards.
+# Check PROCESSING_BASELINE in the product metadata. Use offset=0 for older
+# baselines and for Earth Engine's S2_SR_HARMONIZED, which is already adjusted.
+def load_band(path, offset=-1000):
     with rasterio.open(path) as src:
-        return src.read(1).astype("float32"), src.profile
+        dn = src.read(1).astype("float32")
+        dn[dn == 0] = np.nan                 # 0 = no data
+        return (dn + offset) / 10000, src.profile
 
 nir_pre,  profile = load_band("pre_fire_B08.tif")
 swir_pre, _       = load_band("pre_fire_B12_10m.tif")
@@ -1193,7 +1198,8 @@ swir_post, _      = load_band("post_fire_B12_10m.tif")
 
 # Cloud mask from SCL
 def valid_mask(scl_path, valid_classes=(4, 5)):
-    scl, *_ = load_band(scl_path)
+    with rasterio.open(scl_path) as src:     # class codes: no offset or scaling
+        scl = src.read(1)
     return np.isin(scl, valid_classes)
 
 valid = valid_mask("pre_fire_SCL.tif") & valid_mask("post_fire_SCL.tif")
@@ -1352,6 +1358,7 @@ indicates terrestrial runoff, river inflow, or organic decomposition.
 
 <ul>
   <li><strong>Atmospheric correction is critical</strong> — L1C data is not suitable. Always use L2A. For very turbid or shallow water, consider ACOLITE or C2RCC for improved correction.</li>
+  <li><strong>Apply the radiometric offset</strong> — L2A products with processing baseline 04.00 or later need 1000 subtracted from the raw values before dividing by 10,000. Skipping this skews every band ratio.</li>
   <li><strong>Empirical algorithms are site-specific</strong> — calibration coefficients must come from local in-situ data. Never apply literature coefficients without local validation.</li>
   <li><strong>Bottom reflectance in shallow water</strong> — in water shallower than about 3 m, the seabed reflects light and contaminates the water quality signal. Apply a depth or bathymetry mask where possible.</li>
   <li><strong>Mixed pixels at boundaries</strong> — pixels at the water–land boundary mix signals from both surfaces. Buffer the coastline inward by 1–2 pixels to remove these.</li>
@@ -1374,11 +1381,15 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 
-def load_band(path, scale=10000.0, shape=None):
-    # shape resamples the band to that grid while reading
+# Raw L2A values need an offset of -1000 from processing baseline 04.00 onwards.
+# Check PROCESSING_BASELINE in the product metadata. Use offset=0 for older
+# baselines and for Earth Engine's S2_SR_HARMONIZED, which is already adjusted.
+def load_band(path, scale=10000.0, offset=-1000, shape=None):
+    # shape resamples the band to that grid; nearest avoids blending in no-data
     with rasterio.open(path) as src:
-        data = src.read(1, out_shape=shape, resampling=Resampling.bilinear)
-        return data.astype(float) / scale, src.profile
+        dn = src.read(1, out_shape=shape, resampling=Resampling.nearest).astype(float)
+        dn[dn == 0] = np.nan                 # 0 = no data
+        return (dn + offset) / scale, src.profile
 
 # Load Sentinel-2 L2A bands (all covering the same tile or extent)
 B2, profile = load_band("B02_10m.tif")   # Blue  490nm
@@ -1394,6 +1405,7 @@ with rasterio.open("SCL_20m.tif") as src:
 
 ndwi       = (B3 - B8) / (B3 + B8 + 1e-10)
 water_mask = (scl == 6) & (ndwi > 0.1)
+water_mask &= (B2 > 0) & (B3 > 0) & (B4 > 0)   # ratios need positive reflectance
 print(f"Valid water pixels: {water_mask.sum():,}")
 
 # Chlorophyll-a (2-Band Algorithm — calibrate A, B with local in-situ data)
@@ -1403,14 +1415,14 @@ chla_ugL   = A_chl * chla_index + B_chl
 chla_ugL   = np.where(water_mask & (chla_ugL > 0), chla_ugL, np.nan)
 
 # Turbidity / TSM (Nechad et al. 2010)
-Rrs_B4     = B4 / np.pi
+# Expects water reflectance (rho_w = pi * Rrs). L2A reflectance is already on
+# that scale, so do not divide by pi.
 A_tsm, C_tsm = 355.85, 0.1728
-tsm_mgL    = (A_tsm * Rrs_B4) / (1 - Rrs_B4 / (C_tsm + 1e-10))
+tsm_mgL    = (A_tsm * B4) / (1 - B4 / C_tsm)
 tsm_mgL    = np.where(water_mask & (tsm_mgL > 0) & (tsm_mgL < 500), tsm_mgL, np.nan)
 
 # CDOM proxy
-cdom       = np.log((B2 + 1e-10) / (B3 + 1e-10))
-cdom       = np.where(water_mask, cdom, np.nan)
+cdom       = np.log(np.where(water_mask, B2 / B3, np.nan))
 
 # Summary statistics
 for name, arr in [("Chl-a (μg/L)", chla_ugL), ("TSM (mg/L)", tsm_mgL), ("CDOM index", cdom)]:
