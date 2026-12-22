@@ -6,6 +6,8 @@ const NAV_LINKS = [
   { to: "/risk-analysis", label: "Risk Analysis", hover: "hover:text-amber-400" },
   { to: "/", label: "Home", hover: "hover:text-emerald-400" },
   { to: "/resources", label: "Resources", hover: "hover:text-emerald-400" },
+  // Separate page (about/index.html), so it needs a full page load.
+  { to: "/about/", label: "About", hover: "hover:text-emerald-400", reload: true },
 ];
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -41,7 +43,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           {/* Navigation */}
           <nav className="hidden md:flex gap-6 font-medium">
             {NAV_LINKS.map((link) => (
-              <Link key={link.to} to={link.to} className={`${link.hover} transition-colors`}>
+              <Link key={link.to} to={link.to} reloadDocument={link.reload} className={`${link.hover} transition-colors`}>
                 {link.label}
               </Link>
             ))}
@@ -73,6 +75,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <Link
                 key={link.to}
                 to={link.to}
+                reloadDocument={link.reload}
                 onClick={() => setMenuOpen(false)}
                 className={`block py-3 ${link.hover} transition-colors`}
               >
