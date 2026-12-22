@@ -211,9 +211,14 @@ import geopandas as gpd
 # B8 = NIR (10m), B12 = SWIR2 (20m — resample to 10m)
 # We work with pre- and post-fire scenes
 
-def load_band(path):
+# Raw L2A values need an offset of -1000 from processing baseline 04.00 onwards.
+# Check PROCESSING_BASELINE in the product metadata. Use offset=0 for older
+# baselines and for Earth Engine's S2_SR_HARMONIZED, which is already adjusted.
+def load_band(path, offset=-1000):
     with rasterio.open(path) as src:
-        return src.read(1).astype("float32"), src.profile, src.crs
+        dn = src.read(1).astype("float32")
+        dn[dn == 0] = np.nan                 # 0 = no data
+        return (dn + offset) / 10000, src.profile, src.crs
 
 nir_pre,  profile, crs = load_band("pre_fire_B08.tif")
 swir_pre, *_           = load_band("pre_fire_B12_10m.tif")   # resampled to 10m
@@ -223,7 +228,8 @@ swir_post, *_          = load_band("post_fire_B12_10m.tif")
 # ── Step 2: Mask clouds using SCL band ────────────────────────────────────────
 # SCL values: 4=vegetation, 5=bare soil, 6=water, 8-10=clouds/shadows
 def valid_mask(scl_path, valid_classes=(4, 5)):
-    scl, *_ = load_band(scl_path)
+    with rasterio.open(scl_path) as src:     # class codes: no offset or scaling
+        scl = src.read(1)
     return np.isin(scl, valid_classes)
 
 valid_pre  = valid_mask("pre_fire_SCL.tif")   # SCL resampled to 10m (nearest neighbour)
@@ -311,7 +317,13 @@ library(tidyverse)
 library(sf)
 
 # ── Step 1: Load Sentinel-2 bands ─────────────────────────────────────────────
-load_band <- function(path) rast(path)
+# Raw L2A values need an offset of -1000 from processing baseline 04.00 onwards.
+# Check PROCESSING_BASELINE in the product metadata. Use offset=0 for older
+# baselines and for Earth Engine's S2_SR_HARMONIZED, which is already adjusted.
+load_band <- function(path, offset = -1000) {
+  dn <- subst(rast(path), 0, NA)   # 0 = no data
+  (dn + offset) / 10000
+}
 
 nir_pre   <- load_band("pre_fire_B08.tif")
 swir_pre  <- load_band("pre_fire_B12_10m.tif")
