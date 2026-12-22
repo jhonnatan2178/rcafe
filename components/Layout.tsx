@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from "react-router-dom";
 
+const NAV_LINKS = [
+  { to: "/tutorials", label: "Tutorials", hover: "hover:text-emerald-400" },
+  { to: "/risk-analysis", label: "Risk Analysis", hover: "hover:text-amber-400" },
+  { to: "/", label: "Home", hover: "hover:text-emerald-400" },
+  { to: "/resources", label: "Resources", hover: "hover:text-emerald-400" },
+];
+
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div className="min-h-screen flex flex-col">
 
@@ -31,38 +40,47 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
           {/* Navigation */}
           <nav className="hidden md:flex gap-6 font-medium">
-
-            <Link
-              to="/tutorials"
-              className="hover:text-emerald-400 transition-colors"
-            >
-              Tutorials
-            </Link>
-
-            <Link
-              to="/risk-analysis"
-              className="hover:text-amber-400 transition-colors"
-            >
-              Risk Analysis
-            </Link>
-
-            <Link
-              to="/"
-              className="hover:text-emerald-400 transition-colors"
-            >
-              Home
-            </Link>
-
-            <Link
-              to="/resources"
-              className="hover:text-emerald-400 transition-colors"
-            >
-              Resources
-            </Link>
-
+            {NAV_LINKS.map((link) => (
+              <Link key={link.to} to={link.to} className={`${link.hover} transition-colors`}>
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            className="md:hidden p-2 -mr-2"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeWidth={2}
+                d={menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 6h16M4 12h16M4 18h16"}
+              />
+            </svg>
+          </button>
+
         </div>
+
+        {menuOpen && (
+          <nav id="mobile-menu" className="md:hidden mt-4 border-t border-emerald-800 pt-2 font-medium">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setMenuOpen(false)}
+                className={`block py-3 ${link.hover} transition-colors`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* MAIN */}
@@ -92,7 +110,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <li>Flood Risk Modeling</li>
               <li>Wildfire Severity Mapping</li>
               <li>Land Cover Change Detection</li>
-              <li>Coastal Erosion Prediction</li>
+              <li>Coastal Water Quality Monitoring</li>
             </ul>
           </div>
 
@@ -101,8 +119,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               Contact
             </h3>
             <p>
-              Ready to master GIS? Explore tutorials or build your own
-              geospatial workflow.
+              Questions or corrections? Reach us on{" "}
+              <a
+                href="https://github.com/jhonnatan2178/rcafe/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:underline"
+              >
+                GitHub
+              </a>
+              .
             </p>
           </div>
 

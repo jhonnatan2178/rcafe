@@ -1,11 +1,12 @@
-import React from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 
 import { Layout } from "./components/Layout";
 import { TutorialCard } from "./components/TutorialCard";
 import TutorialsPage from "./components/TutorialsPage";
 import TutorialPage from "./components/TutorialPage";
 import RiskAnalysisPage from "./components/RiskAnalysisPage";
+import ResourcesPage from "./components/ResourcesPage";
 
 import { TUTORIALS } from "./constants";
 
@@ -32,7 +33,8 @@ function HomePage() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src="/videos/nature.mp4" type="video/mp4" />
+          {/* media: phones show the still image, so skip the download */}
+          <source src="/videos/nature.mp4" type="video/mp4" media="(min-width: 768px)" />
         </video>
         {/* IMAGEN FALLBACK (MÓVIL + SI FALLA VIDEO) */}
         <div
@@ -54,8 +56,7 @@ function HomePage() {
             </h2>
 
             <p className="text-xl text-emerald-100 mb-8">
-              Hello and welcome to EcoGeo! Have you ever questioned how to start your journey in GIS? Or maybe you’re wondering which tools are best for environmental analysis? 
-              well. You’re in the right place! Here, we provide clear, practical tutorials to help you master GIS for environmental and risk applications. Whether you’re a beginner or looking to expand your skills, we’ve got you covered. Let’s dive in and explore the world of geospatial analysis together!
+              New to GIS, or looking to expand your skills? You’re in the right place. EcoGeo offers clear, practical tutorials for environmental and risk applications.
             </p>
 
             <Link
@@ -92,14 +93,35 @@ function HomePage() {
   );
 }
 
+// New pages open at the top instead of keeping the previous scroll position.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return null;
+}
+
+function NotFoundPage() {
+  return (
+    <section className="max-w-4xl mx-auto py-20 px-6">
+      <h1 className="text-3xl font-bold mb-4">Page not found</h1>
+      <Link to="/" className="text-emerald-600 font-semibold hover:underline">
+        ← Back to home
+      </Link>
+    </section>
+  );
+}
+
 function App() {
   return (
     <Layout>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/tutorials" element={<TutorialsPage />} />
         <Route path="/tutorial/:id" element={<TutorialPage />} />
         <Route path="/risk-analysis" element={<RiskAnalysisPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>
   );
