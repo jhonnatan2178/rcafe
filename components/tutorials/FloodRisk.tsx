@@ -71,7 +71,7 @@ function SARExplainer() {
 function WorkflowStepper() {
   const [active, setActive] = useState(0);
   const steps = [
-    { icon: "🛰️", title: "Acquire Sentinel-1 SAR", desc: "Download a Sentinel-1 GRD (Ground Range Detected) product in IW (Interferometric Wide) swath mode for your area of interest. Use a post-flood image — ideally within 24–72 hours of the peak event. Download free from Copernicus Open Access Hub (scihub.copernicus.eu) or via Google Earth Engine.", code: `# GEE Python API — load Sentinel-1 over an area
+    { icon: "🛰️", title: "Acquire Sentinel-1 SAR", desc: "Download a Sentinel-1 GRD (Ground Range Detected) product in IW (Interferometric Wide) swath mode for your area of interest. Use a post-flood image — ideally within 24–72 hours of the peak event. Download free from Copernicus Data Space (dataspace.copernicus.eu) or via Google Earth Engine.", code: `# GEE Python API — load Sentinel-1 over an area
 import ee
 ee.Initialize()
 
@@ -280,7 +280,7 @@ function ThresholdExplorer() {
 // ── data sources ──────────────────────────────────────────────────────────────
 function DataSources() {
   const sources = [
-    { icon: "🛰️", name: "Copernicus Open Access Hub", url: "https://scihub.copernicus.eu", desc: "Free Sentinel-1 GRD products. Search by area, date, and polarisation (VV+VH). Registration required.", tag: "SAR data" },
+    { icon: "🛰️", name: "Copernicus Data Space", url: "https://dataspace.copernicus.eu", desc: "Free Sentinel-1 GRD products. Search by area, date, and polarisation (VV+VH). Registration required.", tag: "SAR data" },
     { icon: "🌍", name: "Google Earth Engine", url: "https://code.earthengine.google.com", desc: "Python API: COPERNICUS/S1_GRD already pre-processed in dB. Fastest way to get analysis-ready Sentinel-1.", tag: "SAR + DEM" },
     { icon: "🏔️", name: "USGS EarthExplorer", url: "https://earthexplorer.usgs.gov", desc: "SRTM 30m DEM — free global elevation model. Also Copernicus GLO-30 (1 arcsec = ~30m globally).", tag: "DEM" },
     { icon: "🔥", name: "Copernicus EMS", url: "https://emergency.copernicus.eu/mapping", desc: "Free reference flood maps for real events. Use for validation — compare your output against their official product.", tag: "Validation" },
@@ -705,7 +705,7 @@ export default function FloodRisk() {
           {[
             ["Wildfire Burn Severity","Map fire damage using Sentinel-2 NBR and dNBR spectral indices.","/tutorial/r-wildfire-nbr"],
             ["Water Quality Monitoring","Detect coastal pollution from satellite optical data.","/tutorial/water-quality"],
-            ["Land Cover Classification","Supervised ML classification on multispectral imagery.","/tutorial/land-cover-classification"],
+            ["2026 Córdoba Floods with GEE","Work through a real flood disaster using Google Earth Engine, Sentinel-1, and Sentinel-2.","/tutorial/cordoba-gee"],
           ].map(([title,desc,href],i) => (
             <a key={i} href={href} style={s.nextCard}>
               <div style={s.nextTitle}>{title}</div>

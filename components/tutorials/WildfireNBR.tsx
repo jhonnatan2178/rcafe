@@ -127,7 +127,7 @@ function SeverityScale() {
 function WorkflowStepper() {
   const [active, setActive] = useState(0);
   const steps = [
-    { icon: "🛰️", title: "Acquire imagery", desc: "Download cloud-free Sentinel-2 L2A scenes for pre- and post-fire dates from Copernicus Open Access Hub or Google Earth Engine. L2A = surface reflectance (already atmospherically corrected)." },
+    { icon: "🛰️", title: "Acquire imagery", desc: "Download cloud-free Sentinel-2 L2A scenes for pre- and post-fire dates from Copernicus Data Space or Google Earth Engine. L2A = surface reflectance (already atmospherically corrected)." },
     { icon: "🎭", title: "Mask clouds & water", desc: "Use the Sentinel-2 Scene Classification Layer (SCL band) to mask clouds, cloud shadows, and water bodies. These confuse spectral indices and produce false positives." },
     { icon: "🧮", title: "Compute NBR", desc: "NBR = (NIR - SWIR) / (NIR + SWIR). In Sentinel-2: NIR = Band 8 (842nm), SWIR = Band 12 (2190nm). Values range from -1 to +1. Healthy vegetation is high; burned areas are low." },
     { icon: "📉", title: "Compute dNBR", desc: "dNBR = NBR_pre − NBR_post. Positive values indicate burned area. The higher the dNBR, the more severe the burn. This is more robust than single-date NBR." },
@@ -207,7 +207,7 @@ import matplotlib.colors as mcolors
 import geopandas as gpd
 
 # ── Step 1: Load Sentinel-2 bands ─────────────────────────────────────────────
-# Download L2A product from Copernicus Open Access Hub
+# Download L2A product from Copernicus Data Space
 # B8 = NIR (10m), B12 = SWIR2 (20m — resample to 10m)
 # We work with pre- and post-fire scenes
 
@@ -226,7 +226,7 @@ def valid_mask(scl_path, valid_classes=(4, 5)):
     scl, *_ = load_band(scl_path)
     return np.isin(scl, valid_classes)
 
-valid_pre  = valid_mask("pre_fire_SCL.tif")
+valid_pre  = valid_mask("pre_fire_SCL.tif")   # SCL resampled to 10m (nearest neighbour)
 valid_post = valid_mask("post_fire_SCL.tif")
 valid      = valid_pre & valid_post           # only pixels clear in BOTH dates
 
@@ -324,7 +324,7 @@ valid_mask <- function(scl_path, valid_classes = c(4, 5)) {
   ifel(scl %in% valid_classes, 1, NA)
 }
 
-mask_pre  <- valid_mask("pre_fire_SCL.tif")
+mask_pre  <- valid_mask("pre_fire_SCL.tif")   # SCL resampled to 10m (nearest neighbour)
 mask_post <- valid_mask("post_fire_SCL.tif")
 combined_mask <- mask_pre * mask_post
 
@@ -485,7 +485,7 @@ cat("Saved: burn_severity.tif\\n")`;
         <h2 style={s.h2}>Data sources</h2>
         <div style={s.dataGrid}>
           {[
-            { icon:"🛰️", name:"Copernicus Open Access Hub", url:"https://scihub.copernicus.eu", desc:"Free Sentinel-2 L2A scenes (surface reflectance, already corrected)" },
+            { icon:"🛰️", name:"Copernicus Data Space", url:"https://dataspace.copernicus.eu", desc:"Free Sentinel-2 L2A scenes (surface reflectance, already corrected)" },
             { icon:"🌍", name:"Google Earth Engine", url:"https://code.earthengine.google.com", desc:"Python API: ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')" },
             { icon:"🔥", name:"Copernicus EMS", url:"https://emergency.copernicus.eu", desc:"Free reference fire perimeters for validation" },
             { icon:"🏔️", name:"USGS EarthExplorer", url:"https://earthexplorer.usgs.gov", desc:"Landsat Collection 2 alternative — free, global" },
@@ -544,7 +544,7 @@ cat("Saved: burn_severity.tif\\n")`;
         <div style={s.nextGrid}>
           {[
             ["Flood Mapping with SAR","Detect floods using Sentinel-1 radar — works through clouds and at night.","/tutorial/python-flood-risk"],
-            ["Land Cover Classification","Supervised classification with Random Forest on Sentinel-2 multispectral data.","/tutorial/land-cover-classification"],
+            ["2026 Córdoba Floods with GEE","Work through a real flood disaster using Google Earth Engine, Sentinel-1, and Sentinel-2.","/tutorial/cordoba-gee"],
             ["Water Quality Monitoring","Map coastal water quality indices from Sentinel-2/3 optical bands.","/tutorial/water-quality"],
           ].map(([title,desc,href],i) => (
             <a key={i} href={href} style={s.nextCard}>

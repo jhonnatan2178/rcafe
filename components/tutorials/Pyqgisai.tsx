@@ -524,9 +524,9 @@ export default function PyqgisAI() {
         <h2 style={s.h2}>What's next?</h2>
         <div style={s.nextGrid}>
           {[
-            ["PyQGIS Automation Scripts","Batch-process geoprocessing workflows across many layers or projects without the console.","/tutorial/pyqgis-automation-scripts"],
-            ["Building a QGIS Plugin","Package a working script — including an AI-assisted one — into a reusable plugin with a UI.","/tutorial/qgis-plugin-development"],
-            ["Reproducible Geoprocessing","Version-control prompts, scripts, and outputs together for research-grade reproducibility.","/tutorial/reproducible-geoprocessing"],
+            ["SQL: From SELECT to Query Optimization","Query and analyse spatial databases with PostgreSQL and PostGIS.","/tutorial/sql-basics-to-expert"],
+            ["Coordinate Reference Systems","Choose the right projection before you buffer, measure, or overlay layers.","/tutorial/crs-explained"],
+            ["Raster Analysis for Flood Risk","Build a complete raster workflow with radar imagery and a DEM.","/tutorial/python-flood-risk"],
           ].map(([title,desc,href],i) => (
             <a key={i} href={href} style={s.nextCard}>
               <div style={s.nextTitle}>{title}</div>
