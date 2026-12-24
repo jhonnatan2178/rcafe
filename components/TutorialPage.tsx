@@ -1,5 +1,5 @@
-// Renders /tutorial/:id. Risk & Decision Analysis tutorials have their own page
-// component (components/risk/RiskTutorial.tsx). The others use a custom component
+// Renders /tutorial/:id. Tutorials in a series (risk, time series) share the page in
+// components/series/SeriesTutorial.tsx. The others use a custom component
 // from COMPONENT_MAP, or fall back to the HTML stored in constants.tsx.
 
 import { useParams, Link } from "react-router-dom";
@@ -15,6 +15,8 @@ const CordobaFloodGEE = lazy(() => import("./tutorials/CordobaFloodGEE"));
 const PyqgisAI        = lazy(() => import("./tutorials/Pyqgisai"));
 const SqlBasicsToExpert = lazy(() => import("./tutorials/SqlBasicsToExpert"));
 const RiskTutorial    = lazy(() => import("./risk/RiskTutorial"));
+const TimeSeriesTutorial = lazy(() => import("./timeseries/TimeSeriesTutorial"));
+const ElNinoTutorial  = lazy(() => import("./elnino/ElNinoTutorial"));
 
 // ── map tutorial id → React component ────────────────────────────────────────
 const COMPONENT_MAP: Record<string, React.ComponentType> = {
@@ -27,7 +29,11 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
   "sql-basics-to-expert": SqlBasicsToExpert,
 };
 
-const RISK_CATEGORY = "Risk & Decision Analysis";
+const SERIES_PAGES: Record<string, React.ComponentType<{ tutorial: (typeof TUTORIALS)[number] }>> = {
+  "Risk & Decision Analysis": RiskTutorial,
+  "Time Series & Remote Sensing": TimeSeriesTutorial,
+  "El Niño in Bogotá": ElNinoTutorial,
+};
 
 // ── loading spinner ───────────────────────────────────────────────────────────
 function Spinner() {
@@ -131,11 +137,12 @@ export default function TutorialPage() {
     );
   }
 
-  if (tutorial.category === RISK_CATEGORY) {
+  const SeriesPage = SERIES_PAGES[tutorial.category];
+  if (SeriesPage) {
     // key: start each tutorial with fresh figure and quiz state
     return (
       <Suspense fallback={<Spinner />}>
-        <RiskTutorial key={tutorial.id} tutorial={tutorial} />
+        <SeriesPage key={tutorial.id} tutorial={tutorial} />
       </Suspense>
     );
   }

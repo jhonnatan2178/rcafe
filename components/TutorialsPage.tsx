@@ -1,14 +1,15 @@
 import { TUTORIALS } from "../constants";
 import { TutorialCard } from "./TutorialCard";
+import { SERIES } from "./series/config";
 
 function TutorialsPage() {
 
-  // Categorías únicas — se excluye Risk & Decision Analysis, que ahora
-  // vive en su propia sección (/risk-analysis)
+  // Categorías únicas — se excluyen las series (riesgo, series de tiempo),
+  // que viven en su propia sección
   const categories = Array.from(
     new Set(
       TUTORIALS
-        .filter(t => t.category !== "Risk & Decision Analysis")
+        .filter(t => !(t.category in SERIES))
         .map(t => t.category)
     )
   );

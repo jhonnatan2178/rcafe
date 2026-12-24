@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 const NAV_LINKS = [
   { to: "/tutorials", label: "Tutorials", hover: "hover:text-emerald-400" },
   { to: "/risk-analysis", label: "Risk Analysis", hover: "hover:text-amber-400" },
+  { to: "/time-series", label: "Time Series & El Niño", hover: "hover:text-sky-300" },
   { to: "/", label: "Home", hover: "hover:text-emerald-400" },
   { to: "/resources", label: "Resources", hover: "hover:text-emerald-400" },
   // Separate page (about/index.html), so it needs a full page load.

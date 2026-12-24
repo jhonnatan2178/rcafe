@@ -6,6 +6,7 @@ import { TutorialCard } from "./components/TutorialCard";
 import TutorialsPage from "./components/TutorialsPage";
 import TutorialPage from "./components/TutorialPage";
 import RiskAnalysisPage from "./components/RiskAnalysisPage";
+import TimeSeriesPage from "./components/TimeSeriesPage";
 import ResourcesPage from "./components/ResourcesPage";
 
 import { TUTORIALS } from "./constants";
@@ -122,6 +123,7 @@ function App() {
         <Route path="/tutorials" element={<TutorialsPage />} />
         <Route path="/tutorial/:id" element={<TutorialPage />} />
         <Route path="/risk-analysis" element={<RiskAnalysisPage />} />
+        <Route path="/time-series" element={<TimeSeriesPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

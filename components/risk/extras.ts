@@ -1,13 +1,8 @@
 // Outputs, exercises and references for the Risk & Decision Analysis series.
 // Every output below was produced by running the code shown next to it.
-export interface RiskExtra {
-  output: string;
-  quiz: { q: string; options: string[]; answer: number; why: string }[];
-  exercise: { title: string; task: string; solution: string; output: string; note: string };
-  refs: { text: string; doi?: string }[];
-}
+import type { Extra } from "../series/SeriesTutorial";
 
-export const EXTRAS: Record<string, RiskExtra> = {
+export const EXTRAS: Record<string, Extra> = {
   "systems-risk-analysis": {
     "output": "No data    5.0% of pixels\nLow       66.0% of pixels\nMedium    21.8% of pixels\nHigh       7.2% of pixels\n\nExpected loss: routine = 1.0, disaster = 1.0\nLoss if it happens: routine = 2, disaster = 100",
     "quiz": [
