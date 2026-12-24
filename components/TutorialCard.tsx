@@ -5,6 +5,7 @@ interface Tutorial {
   title: string;
   createdAt: string;
   image?: string;
+  url?: string;
   description: string;
 }
 
@@ -42,7 +43,9 @@ export function TutorialCard({ tutorial }: { tutorial: Tutorial }) {
         </p>
 
         <Link
-          to={`/tutorial/${tutorial.id}`}
+          to={tutorial.url ?? `/tutorial/${tutorial.id}`}
+          // Separate pages need a full page load.
+          reloadDocument={Boolean(tutorial.url)}
           className="inline-block text-emerald-600 font-semibold hover:text-emerald-700 transition-colors"
         >
           Read more →

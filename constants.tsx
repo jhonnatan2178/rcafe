@@ -1603,6 +1603,21 @@ WHERE sample_date >= '2026-01-01' AND sample_date < '2026-02-01';
   // each tutorial builds on the ones before it.
   // =====================================================
 
+  // Full interactive course on its own page: agriculture/index.html
+  {
+    id: 'remote-sensing-agriculture',
+    title: 'Course: Remote Sensing for Agriculture',
+    description: 'Eight interactive modules: optical, radar and thermal sensors, time series, crop mapping, yield, deep learning and a rice-mapping capstone. Real cases, quizzes and Python labs.',
+    language: Language.PYTHON,
+    category: "Agriculture",
+    level: "Beginner to Advanced",
+    createdAt: "2026-12-24",
+    image: "/images/tutorials/agriculture.jpg",
+    url: "/agriculture/",
+    content: '',
+    codeSnippet: ''
+  },
+
 {
   id: 'systems-risk-analysis',
   title: '01 - The Art and Science of Systems & Risk Analysis',

@@ -10,7 +10,7 @@
 
 import { useParams, Link } from "react-router-dom";
 import { TUTORIALS } from "../constants";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 // ── lazy-load each tutorial component ────────────────────────────────────────
 const VectorVsRaster  = lazy(() => import("./tutorials/VectorVsRaster"));
@@ -128,6 +128,12 @@ function HTMLTutorial({ tutorial }: { tutorial: any }) {
 export default function TutorialPage() {
   const { id } = useParams();
   const tutorial = TUTORIALS.find(t => t.id === id);
+  const externalUrl = tutorial?.url;
+
+  // Tutorials that live on their own page: send /tutorial/:id there.
+  useEffect(() => {
+    if (externalUrl) window.location.replace(externalUrl);
+  }, [externalUrl]);
 
   if (!tutorial) {
     return (
@@ -139,6 +145,8 @@ export default function TutorialPage() {
       </section>
     );
   }
+
+  if (externalUrl) return <Spinner />;
 
   const CustomComponent = id ? COMPONENT_MAP[id] : undefined;
 
