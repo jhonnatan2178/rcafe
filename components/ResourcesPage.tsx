@@ -11,6 +11,8 @@ const SECTIONS: { title: string; items: Resource[] }[] = [
     title: "Tutorial notebooks",
     items: [
       { name: "Time Series and Remote Sensing", url: `${COLAB}/time-series-remote-sensing.ipynb`, description: "Nine worked examples on time series, several with real data." },
+      { name: "El Niño in Bogotá: theory", url: `${COLAB}/el-nino-theory.ipynb`, description: "Four worked examples: the ocean, heat islands, trees and air." },
+      { name: "El Niño in Bogotá: workbook (draft)", url: `${COLAB}/el-nino-bogota.ipynb`, description: "The same questions with satellite and station data. Needs Earth Engine, and is not yet tested on live data." },
       { name: "Risk and Decision Analysis", url: `${COLAB}/risk-analysis-series.ipynb`, description: "All 11 worked examples from the risk series, with exercises." },
       { name: "Vector vs Raster", url: `${COLAB}/vector-vs-raster.ipynb`, description: "The two core GIS data models, ready to run in Google Colab." },
       { name: "Coordinate Reference Systems", url: `${COLAB}/crs-explained.ipynb`, description: "Inspect, choose, and convert projections." },

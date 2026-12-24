@@ -13,4 +13,8 @@ export const SERIES: Record<string, Series> = {
     path: "/time-series", notebook: "time-series-remote-sensing.ipynb",
     colors: palette(["#F0F9FF", "#E0F2FE", "#BAE6FD", "#7DD3FC", "#0EA5E9", "#0369A1", "#0369A1", "#075985"]),
   },
+  "El Niño in Bogotá": {
+    path: "/time-series", notebook: "el-nino-theory.ipynb",
+    colors: palette(["#FEF2F2", "#FEE2E2", "#FECACA", "#FCA5A5", "#EF4444", "#B91C1C", "#B91C1C", "#991B1B"]),
+  },
 };

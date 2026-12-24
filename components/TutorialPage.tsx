@@ -16,6 +16,7 @@ const PyqgisAI        = lazy(() => import("./tutorials/Pyqgisai"));
 const SqlBasicsToExpert = lazy(() => import("./tutorials/SqlBasicsToExpert"));
 const RiskTutorial    = lazy(() => import("./risk/RiskTutorial"));
 const TimeSeriesTutorial = lazy(() => import("./timeseries/TimeSeriesTutorial"));
+const ElNinoTutorial  = lazy(() => import("./elnino/ElNinoTutorial"));
 
 // ── map tutorial id → React component ────────────────────────────────────────
 const COMPONENT_MAP: Record<string, React.ComponentType> = {
@@ -31,6 +32,7 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
 const SERIES_PAGES: Record<string, React.ComponentType<{ tutorial: (typeof TUTORIALS)[number] }>> = {
   "Risk & Decision Analysis": RiskTutorial,
   "Time Series & Remote Sensing": TimeSeriesTutorial,
+  "El Niño in Bogotá": ElNinoTutorial,
 };
 
 // ── loading spinner ───────────────────────────────────────────────────────────

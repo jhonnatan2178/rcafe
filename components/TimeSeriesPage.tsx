@@ -31,11 +31,16 @@ export default function TimeSeriesPage() {
             <p className="text-sky-100 text-lg max-w-md">
               Nine tutorials on reading satellite and environmental records without being fooled: gaps, seasons, memory, trends, breaks and forecasts. Several examples use real data.
             </p>
+            <p className="text-sky-100 text-lg max-w-md mt-4">Then four more follow El Niño from the ocean to the streets of Bogotá.</p>
           </div>
           <NileGraphic />
         </div>
       </section>
-      <SeriesIndex category="Time Series & Remote Sensing" />
+      <SeriesIndex category="Time Series & Remote Sensing" title="Time series, in order" />
+      <div className="bg-white border-t border-slate-200">
+        <SeriesIndex category="El Niño in Bogotá" title="El Niño in Bogotá"
+          intro="One real question, using the methods above: what does a warm Pacific do to the heat, the trees and the air of a city in the Andes?" />
+      </div>
     </>
   );
 }
