@@ -1,8 +1,8 @@
 // Landing page for the "Risk & Decision Analysis" series. It lists every tutorial
 // with that category, so new entries in constants.tsx appear automatically.
 
-import { Link } from "react-router-dom";
 import { TUTORIALS } from "../constants";
+import { SeriesIndex } from "./series/SeriesIndex";
 
 const RISK_CATEGORY = "Risk & Decision Analysis";
 
@@ -57,11 +57,7 @@ function ParetoFrontierGraphic() {
 }
 
 export default function RiskAnalysisPage() {
-  const riskTutorials = TUTORIALS
-    .filter((t) => t.category === RISK_CATEGORY)
-    .sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    );
+  const riskTutorials = TUTORIALS.filter((t) => t.category === RISK_CATEGORY);
 
   return (
     <>
@@ -87,51 +83,7 @@ export default function RiskAnalysisPage() {
         </div>
       </section>
 
-      {/* ================= INDEX ================= */}
-      <section className="max-w-4xl mx-auto px-6 py-20">
-        <div className="flex items-baseline justify-between mb-12 border-b border-slate-200 pb-6">
-          <h2 className="text-2xl font-bold text-slate-900">
-            The series, in order
-          </h2>
-          <span className="font-mono text-sm text-slate-400">
-            {riskTutorials.length} tutorials
-          </span>
-        </div>
-
-        {riskTutorials.length === 0 ? (
-          <p className="text-slate-500">
-            No tutorials in this series yet — add entries with category{" "}
-            <code className="bg-slate-100 px-1 rounded">"{RISK_CATEGORY}"</code>{" "}
-            to <code className="bg-slate-100 px-1 rounded">constants.tsx</code>.
-          </p>
-        ) : (
-          <ol className="divide-y divide-slate-200">
-            {riskTutorials.map((tutorial, i) => (
-              <li key={tutorial.id} className="py-8 group">
-                <Link to={`/tutorial/${tutorial.id}`} className="flex gap-6 items-start">
-                  <span className="font-mono text-2xl text-amber-500 font-bold w-10 shrink-0">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <h3 className="text-xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
-                        {tutorial.title.replace(/^\d+\s*-\s*/, "")}
-                      </h3>
-                      <span className="text-xs font-mono uppercase tracking-wide border border-slate-300 text-slate-500 rounded-full px-2 py-0.5">
-                        {tutorial.level}
-                      </span>
-                    </div>
-                    <p className="text-slate-600">{tutorial.description}</p>
-                  </div>
-                  <span className="text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity self-center shrink-0">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      <SeriesIndex category={RISK_CATEGORY} />
     </>
   );
 }
