@@ -4,7 +4,6 @@
 
 import { useParams, Link } from "react-router-dom";
 import { TUTORIALS } from "../constants";
-import type { TutorialSection } from "../types";
 import { lazy, Suspense } from "react";
 
 // ── lazy-load each tutorial component ────────────────────────────────────────
@@ -29,7 +28,7 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
   "sql-basics-to-expert": SqlBasicsToExpert,
 };
 
-const SERIES_PAGES: Record<string, React.ComponentType<{ tutorial: TutorialSection }>> = {
+const SERIES_PAGES: Record<string, React.ComponentType<{ tutorial: (typeof TUTORIALS)[number] }>> = {
   "Risk & Decision Analysis": RiskTutorial,
   "Time Series & Remote Sensing": TimeSeriesTutorial,
 };
