@@ -96,7 +96,9 @@ function HomePage() {
 // New pages open at the top instead of keeping the previous scroll position.
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  // Braces matter: scrollTo returns a Promise in recent Chrome versions, and React
+  // would treat a returned value as a cleanup function and crash on navigation.
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return null;
 }
 
