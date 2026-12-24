@@ -1702,7 +1702,7 @@ underlying tension between the expected outcome and the tail risk.
 <p>
 The classical triplet assumed scenarios and probabilities came largely from expert
 judgment — which is exactly what Hierarchical Holographic Modeling (HHM, covered
-in the book's next chapter) was built for: systematically decomposing a system
+in Tutorial 03) was built for: systematically decomposing a system
 into topics and sub-topics so no source of risk is overlooked. HHM is a direct
 ancestor of the structured risk registers and multi-hazard frameworks used in
 disaster-risk reduction today.
@@ -1742,18 +1742,25 @@ into a process used across industries — playing today the role Haimes' framewo
 originally played specifically for engineering systems.
 </p>
 
-<hr>
+<!--figure-->
 
 <h2>A minimal, quantitative version of the triplet</h2>
 
 <p>
 The snippet below turns the qualitative triplet into a small geospatial pipeline:
 a probability layer (question 2, e.g. the output of a calibrated classifier
-estimating P(contamination) per pixel) multiplied by a consequence layer
-(question 3, e.g. beach usage or population exposure), classified into a
-three-tier risk matrix. It's the same <code>risk = P(hazard) × consequence</code>
-definition Kaplan and Garrick proposed in 1981, implemented as an actual raster
-workflow.
+estimating P(contamination) per pixel) and a consequence layer (question 3,
+e.g. beach usage or population exposure). Each layer is classified on its own,
+and a matrix combines the two into three tiers, with a separate class for
+pixels that have no data.
+</p>
+
+<p>
+Why not simply multiply them? Kaplan and Garrick argued against exactly that.
+Multiplying gives a rare disaster and a frequent nuisance the same score, so
+they described risk as probability <em>and</em> consequence, not probability
+<em>times</em> consequence. The product is still useful when you call it by its
+name: an expected loss. Tutorial 07 shows what that average hides.
 </p>
 
 <hr>
@@ -1761,8 +1768,8 @@ workflow.
 <h2>Limitations to keep in mind</h2>
 
 <ul>
-  <li><strong>Cascading risk</strong> — the static triplet treats scenarios as
-  independent. A flood that knocks out a treatment plant and <em>then</em> causes
+  <li><strong>Cascading risk</strong> — a flat list of triplets says nothing about
+  how scenarios are linked. A flood that knocks out a treatment plant and <em>then</em> causes
   a contamination event is a chain, not a single scenario. This is precisely what
   HHM and "systems of systems" thinking exist to catch.</li>
   <li><strong>Calibration</strong> — a raw classifier score is not automatically a
@@ -1793,37 +1800,33 @@ likely, and what if it does. Everything else in this track is refinement.
 `,
   codeSnippet: `
 import numpy as np
-import rasterio
 
-def load_raster(path):
-    with rasterio.open(path) as src:
-        return src.read(1).astype(float), src.profile
+rng = np.random.default_rng(1)
 
-# "How likely" — probability layer from a CALIBRATED classifier
-# e.g. output of a Random Forest / logistic regression estimating
-# P(fecal contamination) per pixel from Sentinel-2 + in-situ training data
-prob_hazard, profile = load_raster("p_contamination.tif")
+# Synthetic 200 x 200 layers, so this runs anywhere. To use your own rasters:
+#   with rasterio.open("p_contamination.tif") as src: prob = src.read(1, masked=True).filled(np.nan)
+yy, xx = np.mgrid[0:200, 0:200] / 200
+prob = np.clip(0.9 * np.exp(-((xx - 0.2)**2 + (yy - 0.5)**2) / 0.05) + rng.normal(0, 0.02, xx.shape), 0, 1)
+conseq = np.clip(np.exp(-((xx - 0.6)**2 + (yy - 0.5)**2) / 0.08), 0, 1)     # e.g. beach use, 0-1
+prob[:, :10] = np.nan                                                      # a strip with no data
 
-# "What if it does happen" — consequence layer
-# e.g. normalized beach-usage, population density, or economic-value index
-consequence, _ = load_raster("consequence_index.tif")
+# Keep probability AND consequence: classify each one, then combine in a matrix
+p_tier = np.digitize(prob, [0.1, 0.4])            # 0 low, 1 medium, 2 high
+c_tier = np.digitize(conseq, [0.2, 0.6])
+matrix = np.array([[1, 1, 2],                     # rows: probability tier, columns: consequence tier
+                   [1, 2, 3],
+                   [2, 3, 3]])
+risk_class = matrix[np.minimum(p_tier, 2), c_tier]
 
-# Kaplan & Garrick's triplet, quantified:
-# risk(x) = P(hazard at x) * consequence(x)
-risk = prob_hazard * consequence
+# No data is its own class. Without this line, NaN would end up in the highest tier.
+risk_class = np.where(np.isfinite(prob) & np.isfinite(conseq), risk_class, 0)
+for k, name in enumerate(["No data", "Low", "Medium", "High"]):
+    print(f"{name:8s} {np.mean(risk_class == k):6.1%} of pixels")
 
-# Classify into a 3-tier risk matrix (Low / Medium / High)
-risk_class = np.select(
-    [risk < 0.15, risk < 0.4],
-    [1, 2],
-    default=3
-)
-
-profile.update(dtype=rasterio.uint8, count=1, nodata=0)
-with rasterio.open("risk_map.tif", "w", **profile) as dst:
-    dst.write(risk_class.astype(np.uint8), 1)
-
-print("Risk map exported — pixel values: 1=Low, 2=Medium, 3=High")
+# The product is still useful, as an EXPECTED LOSS. It is not "the risk".
+routine, disaster = (0.50, 2), (0.01, 100)
+print(f"\\nExpected loss: routine = {routine[0]*routine[1]:.1f}, disaster = {disaster[0]*disaster[1]:.1f}")
+print(f"Loss if it happens: routine = {routine[1]}, disaster = {disaster[1]}")
 `
 },
 
@@ -1906,7 +1909,7 @@ rarely that indifferent to variance — which is why expected <em>utility</em>
 public health rather than just cost.
 </p>
 
-<hr>
+<!--figure-->
 
 <h2>Decision matrices and multiple criteria</h2>
 
@@ -1981,7 +1984,15 @@ open), using the hazard probability from Tutorial 01's risk model, then layers o
 a fractile-style Monte Carlo simulation — a triangular distribution on the
 outbreak cost, and a Beta distribution capturing uncertainty in the hazard
 probability itself — to ask a sharper question than EMV alone: <em>how often
-would the EMV-optimal decision actually turn out to be wrong?</em>
+is the EMV-optimal decision wrong?</em>
+</p>
+
+<p>
+That question has two meanings, and the answers differ widely. Closing the beach
+is the wrong <em>policy</em> in about 43% of the sampled inputs, so the evidence
+for it is thin. But closing <em>looks</em> wrong afterwards about 83% of the
+time, because most of the time no event occurs. A good decision can have a bad
+outcome. Judge the first number, and prepare the public for the second.
 </p>
 
 <hr>
@@ -2011,39 +2022,36 @@ instead of expected value is itself a decision worth being able to defend.
   codeSnippet: `
 import numpy as np
 
-# --- Decision tree / EMV for the Coastal Manager's Dilemma ---
-# Hazard probability carried over from Tutorial 01's risk model
-p_event = 0.18
-p_no_event = 1 - p_event
+rng = np.random.default_rng(42)
 
-# Payoffs in relative cost units (negative = loss)
-payoff = {
-    "close_beach": {"event": -8,  "no_event": -8},   # lost tourism, either way
-    "keep_open":   {"event": -60, "no_event": 2},     # outbreak cost vs. normal revenue
+# --- Decision tree / EMV for the Coastal Manager's Dilemma ---
+p_event = 0.18
+payoff = {                                             # relative units, negative = loss
+    "close_beach": {"event": -8,  "no_event": -8},     # lost tourism, either way
+    "keep_open":   {"event": -60, "no_event": 2},      # outbreak cost vs. normal revenue
 }
 
 def expected_value(option):
-    return (payoff[option]["event"] * p_event +
-            payoff[option]["no_event"] * p_no_event)
+    return payoff[option]["event"] * p_event + payoff[option]["no_event"] * (1 - p_event)
 
 for option in payoff:
     print(f"{option}: EMV = {expected_value(option):.2f}")
-
 best = max(payoff, key=expected_value)
-print(f"\\nDecision-rule recommendation (max EMV): {best}")
+print(f"Best by EMV: {best}\\n")
 
-# --- Fractile/triangular-style uncertainty layered on top ---
-# Three-point (min, most-likely, max) elicitation of the outbreak cost
-outbreak_cost = np.random.triangular(left=30, mode=60, right=120, size=10_000)
+# --- How sure are we? Sample the two uncertain inputs ---
+n = 100_000
+outbreak_cost = rng.triangular(30, 60, 120, n)         # min, most likely, max. Mean is 70, not 60
+p = rng.beta(3, 14, n)                                 # uncertain hazard probability, mean 0.18
+emv_open = -outbreak_cost * p + 2 * (1 - p)
+emv_close = expected_value("close_beach")
 
-# Uncertainty in the hazard probability itself (Beta, mean ≈ 0.18)
-p_event_samples = np.random.beta(a=3, b=14, size=10_000)
+# Question 1: do we have the right POLICY? Compare expected values under each sampled input
+print(f"P(closing is the wrong policy)    = {np.mean(emv_open > emv_close):.1%}")
 
-emv_keep_open = (-outbreak_cost * p_event_samples
-                 + 2 * (1 - p_event_samples))
-
-p_wrong_call = np.mean(emv_keep_open < expected_value("close_beach"))
-print(f"P(keep_open turns out to be the wrong call) = {p_wrong_call:.1%}")
+# Question 2: will closing look wrong AFTERWARDS? It does whenever no event occurs
+event = rng.random(n) < p
+print(f"P(closing looks wrong afterwards) = {np.mean(~event):.1%}")
 `
 },
 
@@ -2106,7 +2114,7 @@ that keeps resurfacing under different lenses is exactly the kind of
 cross-cutting risk worth prioritizing first.
 </p>
 
-<hr>
+<!--figure-->
 
 <h2>HHM and the theory of scenario structuring</h2>
 
@@ -2316,7 +2324,7 @@ solution inside it is a legitimate candidate, and choosing among them is a
 question of judgment, not arithmetic.
 </p>
 
-<hr>
+<!--figure-->
 
 <h2>Properly noninferior: ruling out the pathological cases</h2>
 
@@ -2463,7 +2471,7 @@ trade_off = np.gradient(costs, risks)
 # trade-off ratio, on a -10..+10 scale (illustrative approximation) ---
 surrogate_worth = 5 - 2 * np.log10(np.abs(trade_off) + 1e-6)
 
-# Best compromise: where surrogate worth crosses from positive to negative
+# Best compromise: where surrogate worth changes sign
 sign_change = np.where(np.diff(np.sign(surrogate_worth)))[0]
 if len(sign_change):
     i = sign_change[0]
@@ -2569,16 +2577,21 @@ yet knowing the right model.
 <h2>The Uncertainty Sensitivity Index Method (USIM)</h2>
 
 <p>
-Not every uncertain parameter deserves equal attention. USIM's proposal: rank
-parameters by how much their own plausible range of uncertainty propagates into
-output uncertainty, then spend data-collection and model-refinement effort on
-the parameters that actually move the answer — not the ones that happen to be
-easiest to study. Haimes and colleagues then folded this directly into design:
-once you know which parameters a design is most sensitive to, that ranking
-becomes part of the optimization problem itself, so the resulting design stays
-acceptable across the plausible parameter range rather than being optimal for
-one nominal guess and fragile everywhere else.
+A design that is optimal for one nominal set of parameters can fail when those
+parameters are slightly off. USIM's answer, which grew out of Haimes and Hall's
+1977 paper and was extended by Li and Haimes in 1988, is to make sensitivity an
+objective in its own right. You measure how strongly the output responds to the
+uncertain parameters, add that measure to the problem next to cost or
+performance, and solve it as a multiobjective problem. The result is a frontier:
+how much performance are you willing to give up for a solution that stays
+acceptable when the parameters are wrong? That is Tutorial 04's trade-off, with
+robustness on one of the axes.
 </p>
+
+<p>
+A simpler question often comes first: <em>which</em> parameters matter? Ranking
+them tells you where better data would pay off. That ranking is sensitivity
+analysis, and it is what the code below does.</p>
 
 <hr>
 
@@ -2587,8 +2600,8 @@ one nominal guess and fragile everywhere else.
 <ul>
   <li>
     <strong>Global sensitivity analysis (GSA)</strong> — variance-based methods
-    (Sobol indices, the Morris screening method, FAST) are the direct,
-    computationally rigorous descendant of USIM-style ranking: instead of
+    (Sobol indices, the Morris screening method, FAST) are the
+    standard way to rank uncertain parameters: instead of
     varying one parameter at a time, they vary all of them jointly and
     decompose the output variance into each parameter's contribution, including
     interaction effects a one-at-a-time sweep can miss entirely.
@@ -2606,8 +2619,7 @@ one nominal guess and fragile everywhere else.
     more formal versions of USIM's integration with design: rather than
     optimizing for one nominal parameter set, these frameworks explicitly
     optimize for acceptable performance across an entire uncertainty envelope,
-    which is precisely what sections 6.7–6.9 were reaching for with the tools
-    available in the 1990s.
+    which is the goal USIM pursued by adding sensitivity as an objective.
   </li>
   <li>
     <strong>Irreversibility</strong> gets handled separately, and still mostly
@@ -2619,19 +2631,24 @@ one nominal guess and fragile everywhere else.
   </li>
 </ul>
 
-<hr>
+<!--figure-->
 
 <h2>A worked comparison: one-at-a-time vs. variance-based</h2>
 
 <p>
 The snippet below runs both approaches on the same small model — a proxy for
 contamination risk as a function of discharge rate, flushing time, and decay
-rate. USIM-style, it first sweeps each parameter across its own range with the
-others held at nominal, ranking parameters by output swing. Then it samples all
-three jointly and estimates each parameter's share of output variance via its
-correlation with the output — a simplified stand-in for a proper Sobol index,
-useful for seeing how the two rankings can disagree once interactions are
-allowed to show up.
+rate. First it sweeps each parameter across its own range with the others held at
+nominal, and records the output swing. Then it moves all three together and
+computes Sobol indices: the share of output variance each parameter explains
+alone (first-order), and the share including its interactions (total).
+</p>
+
+<p>
+Here both methods agree on the order, which often happens with a simple model.
+What one-at-a-time cannot tell you is the rest: decay rate alone explains about
+70% of the variance, and about 13% comes from interactions that no
+single-parameter sweep can show.
 </p>
 
 <hr>
@@ -2642,9 +2659,10 @@ allowed to show up.
   <li><strong>One-at-a-time misses interactions</strong> — if two parameters
   only matter in combination, holding one at nominal while varying the other
   hides that entirely. That's the main reason variance-based GSA replaced it.</li>
-  <li><strong>The correlation-based proxy below is a simplification</strong> —
-  it's useful for building intuition, not a substitute for a properly computed
-  Sobol index (via a library such as SALib) in real work.</li>
+  <li><strong>Sobol indices need independent inputs and many runs</strong> —
+  the code below uses about 1.3 million model evaluations, which is only possible
+  because the model is one line. For real models, use a library such as SALib
+  and a surrogate, and report confidence intervals for the indices.</li>
   <li><strong>No sensitivity analysis detects irreversibility on its own</strong>
   — it tells you how much output moves, not whether the system can move back.
   That needs an explicit dynamical or threshold model.</li>
@@ -2659,44 +2677,37 @@ wrong about one of them is a mistake you could still undo.
   codeSnippet: `
 import numpy as np
 
-# Toy model: a proxy for contamination risk as a function of three
-# uncertain parameters (illustrative, not calibrated to real data)
-def contamination_risk(discharge, flushing_days, decay_rate):
+rng = np.random.default_rng(0)
+
+# Toy model: contamination as a function of three uncertain parameters
+def contamination(discharge, flushing_days, decay_rate):
     return discharge * flushing_days * np.exp(-decay_rate * flushing_days)
 
-# Nominal values and plausible ranges for each parameter
-params = {
-    "discharge":     {"nominal": 50,  "range": (20, 80)},    # kg/day
-    "flushing_days": {"nominal": 5,   "range": (2, 12)},     # days
-    "decay_rate":    {"nominal": 0.3, "range": (0.1, 0.6)},  # 1/day
-}
+names   = ["discharge", "flushing_days", "decay_rate"]
+nominal = np.array([50, 5, 0.3])                       # kg/day, days, 1/day
+low, high = np.array([20, 2, 0.1]), np.array([80, 12, 0.6])
 
-# --- One-at-a-time (USIM-style) sensitivity ---
-print("One-at-a-time sensitivity (output range when only this parameter varies):")
-oat_ranges = {}
-for name, spec in params.items():
-    outputs = []
-    for val in np.linspace(*spec["range"], 50):
-        kwargs = {k: v["nominal"] for k, v in params.items()}
-        kwargs[name] = val
-        outputs.append(contamination_risk(**kwargs))
-    oat_ranges[name] = max(outputs) - min(outputs)
-    print(f"  {name:15s} output range = {oat_ranges[name]:8.1f}")
+# --- One at a time: move one parameter, hold the others at nominal ---
+oat = []
+for i in range(3):
+    X = np.tile(nominal, (50, 1)); X[:, i] = np.linspace(low[i], high[i], 50)
+    oat.append(np.ptp(contamination(*X.T)))
+oat = np.array(oat)
 
-print(f"\\nOAT priority for uncertainty reduction (highest impact first): "
-      f"{sorted(oat_ranges, key=oat_ranges.get, reverse=True)}")
-
-# --- Modern complement: Monte Carlo variance-based sensitivity ---
-# Samples all parameters jointly; each parameter's correlation with the
-# output is used here as a simplified proxy for a first-order Sobol index.
-n = 20_000
-samples = {name: np.random.uniform(*spec["range"], n) for name, spec in params.items()}
-outputs = contamination_risk(**samples)
-
-print("\\nMonte Carlo variance-based sensitivity (approx. first-order share):")
-for name in params:
-    corr = np.corrcoef(samples[name], outputs)[0, 1]
-    print(f"  {name:15s} approx. variance share = {corr**2:.1%}")
+# --- Sobol indices (Saltelli et al., 2010): move everything together ---
+n = 2**18
+A, B = rng.uniform(low, high, (n, 3)), rng.uniform(low, high, (n, 3))
+fA, fB = contamination(*A.T), contamination(*B.T)
+var = np.var(np.r_[fA, fB])
+print(f"{'parameter':15s}{'OAT swing':>10s}{'first-order':>13s}{'total':>8s}")
+S1 = []
+for i, name in enumerate(names):
+    AB = A.copy(); AB[:, i] = B[:, i]; fAB = contamination(*AB.T)
+    s1 = np.mean(fB * (fAB - fA)) / var                # share explained by this parameter alone
+    st = 0.5 * np.mean((fA - fAB)**2) / var            # the same, plus all its interactions
+    S1.append(s1)
+    print(f"{name:15s}{oat[i]:10.1f}{s1:13.2f}{st:8.2f}")
+print(f"\\nExplained by single parameters: {sum(S1):.0%}. Interactions: {1 - sum(S1):.0%}")
 `
 },
 
@@ -2820,16 +2831,23 @@ show the funnel doesn't care what kind of system it's filtering.
   </li>
 </ul>
 
-<hr>
+<!--figure-->
 
 <h2>A worked filter: from thirteen scenarios to a short list</h2>
 
 <p>
 The snippet below runs Phases III–V on the risk register built in Tutorial 03.
-It scores every item on likelihood and consequence (Phase III), cuts anything
-below a threshold, then layers on manageability and detectability (Phase IV) to
-produce a final priority ranking (Phase V) — the short list that would move on
-to the full quantitative treatment from Tutorials 01 and 02.
+Phase III applies a minimum bar on <em>both</em> criteria. Phase IV keeps what is
+hard to see, hard to manage, or severe. Phase V then leaves the ordinal scores
+behind and uses an annual probability and a loss range for each survivor, so
+the ranking is in real units. All the numbers are illustrative.
+</p>
+
+<p>
+Look at the two columns of the final table. The average loss of the treatment
+plant bypass is close to that of heavy rainfall, but its worst years are about
+four times as costly. The last line is Phase VII: two severe scenarios were cut
+early because they seemed unlikely, and someone has to look at them again.
 </p>
 
 <hr>
@@ -2842,11 +2860,11 @@ to the full quantitative treatment from Tutorials 01 and 02.
   bi-criteria filtering just moves subjectivity earlier in the process instead
   of removing it.</li>
   <li><strong>Filtering can systematically underweight low-likelihood, high
-  consequence scenarios</strong> — a naive multiplicative score treats a 1%
-  chance of catastrophe the same as a 50% chance of a minor issue whenever the
-  product happens to match, which is precisely the failure mode Tutorial 07
-  in this series (extreme events and the fallacy of expected value) exists to
-  correct.</li>
+  consequence scenarios</strong> — a bar on likelihood cuts them, and
+  multiplying the two scores is no better, because it treats a rare catastrophe
+  the same as a frequent minor issue whenever the products match. Cox (2008)
+  shows how risk matrices can even rank risks worse than chance. Tutorial 07
+  takes up this problem directly.</li>
   <li><strong>Phase VII is easy to skip and expensive to skip</strong> — under
   time pressure, the "go back and check what you filtered out" step is the one
   most likely to be dropped, and the one whose absence is hardest to notice
@@ -2861,65 +2879,51 @@ doesn't quietly become "forgotten."
 </p>
 `,
   codeSnippet: `
-# Risk register carried over from Tutorial 03's HHM tree
-register = [
-    "Wastewater treatment plant bypass", "Industrial discharge",
-    "Marina / vessel waste", "Agricultural runoff", "Urban stormwater",
-    "Low flushing / tidal exchange", "Heavy rainfall events",
-    "Sea-level rise altering circulation", "Sparse in-situ sampling network",
-    "Satellite revisit / cloud-cover gaps", "Sensor drift / calibration lag",
-    "Delayed inter-agency data sharing", "Enforcement gaps on discharge permits",
-]
+import numpy as np
 
-# --- Phase III: Bi-criteria filtering (likelihood x consequence, 1-5 ordinal) ---
-# Illustrative scores a manager might assign during a filtering workshop
-likelihood = {
-    "Wastewater treatment plant bypass": 3, "Industrial discharge": 2,
-    "Marina / vessel waste": 2, "Agricultural runoff": 4, "Urban stormwater": 4,
-    "Low flushing / tidal exchange": 3, "Heavy rainfall events": 4,
-    "Sea-level rise altering circulation": 2, "Sparse in-situ sampling network": 3,
-    "Satellite revisit / cloud-cover gaps": 3, "Sensor drift / calibration lag": 2,
-    "Delayed inter-agency data sharing": 3, "Enforcement gaps on discharge permits": 2,
-}
-consequence = {
-    "Wastewater treatment plant bypass": 5, "Industrial discharge": 4,
-    "Marina / vessel waste": 2, "Agricultural runoff": 3, "Urban stormwater": 3,
-    "Low flushing / tidal exchange": 3, "Heavy rainfall events": 3,
-    "Sea-level rise altering circulation": 4, "Sparse in-situ sampling network": 3,
-    "Satellite revisit / cloud-cover gaps": 2, "Sensor drift / calibration lag": 2,
-    "Delayed inter-agency data sharing": 3, "Enforcement gaps on discharge permits": 3,
+rng = np.random.default_rng(0)
+
+# Phase II output: (likelihood, consequence), 1-5 ordinal, illustrative workshop scores
+register = {
+    "Wastewater treatment plant bypass": (3, 5), "Industrial discharge": (2, 4),
+    "Marina / vessel waste": (2, 2),             "Agricultural runoff": (4, 3),
+    "Urban stormwater": (4, 3),                  "Low flushing / tidal exchange": (3, 3),
+    "Heavy rainfall events": (4, 3),             "Sea-level rise altering circulation": (2, 4),
+    "Sparse in-situ sampling network": (3, 3),   "Satellite revisit / cloud-cover gaps": (3, 2),
+    "Sensor drift / calibration lag": (2, 2),    "Delayed inter-agency data sharing": (3, 3),
+    "Enforcement gaps on discharge permits": (2, 3),
 }
 
-bi_criteria_score = {item: likelihood[item] * consequence[item] for item in register}
+# --- Phase III: a minimum bar on BOTH criteria, not on their product ---
+kept = [s for s, (l, c) in register.items() if l >= 3 and c >= 3]
+print(f"Phase III keeps {len(kept)} of {len(register)}")
 
-THRESHOLD = 10
-survivors = {item: s for item, s in bi_criteria_score.items() if s >= THRESHOLD}
+# --- Phase IV: can we see it coming, and can we act? 1 = hard, 5 = easy ---
+detect = {"Wastewater treatment plant bypass": 4, "Agricultural runoff": 2, "Urban stormwater": 3,
+          "Low flushing / tidal exchange": 4, "Heavy rainfall events": 5,
+          "Sparse in-situ sampling network": 4, "Delayed inter-agency data sharing": 4}
+manage = {"Wastewater treatment plant bypass": 4, "Agricultural runoff": 2, "Urban stormwater": 2,
+          "Low flushing / tidal exchange": 1, "Heavy rainfall events": 1,
+          "Sparse in-situ sampling network": 4, "Delayed inter-agency data sharing": 4}
+short = [s for s in kept if min(detect[s], manage[s]) <= 2 or register[s][1] == 5]
+print(f"Phase IV keeps {len(short)}: hard to see, hard to manage, or severe\\n")
 
-print(f"Phase III filtered {len(register)} scenarios down to {len(survivors)}:")
-for item, s in sorted(survivors.items(), key=lambda kv: -kv[1]):
-    print(f"  {item:38s} bi-criteria score = {s}")
+# --- Phase V: real quantities now. Annual probability, and loss as (min, mode, max) ---
+quant = {"Wastewater treatment plant bypass": (0.15, (20, 60, 200)), "Agricultural runoff": (0.60, (5, 10, 25)),
+         "Urban stormwater": (0.70, (4, 8, 20)), "Low flushing / tidal exchange": (0.30, (5, 10, 30)),
+         "Heavy rainfall events": (0.50, (5, 15, 40))}
+rows = []
+for s in short:
+    p, tri = quant[s]
+    loss = np.where(rng.random(200_000) < p, rng.triangular(*tri, 200_000), 0)
+    worst = np.sort(loss)[-10_000:].mean()             # mean of the worst 5% of years
+    rows.append((s, loss.mean(), worst))
+print(f"{'Phase V':36s}{'expected':>9s}{'worst 5%':>10s}")
+for s, mean, worst in sorted(rows, key=lambda r: -r[2]):
+    print(f"{s:36s}{mean:9.1f}{worst:10.1f}")
 
-# --- Phase IV: Multi-criteria evaluation on the survivors ---
-# manageability / detectability, 1 (hard) to 5 (easy); default to neutral (3)
-manageability = {"Wastewater treatment plant bypass": 4, "Industrial discharge": 3,
-                  "Agricultural runoff": 2, "Urban stormwater": 2,
-                  "Heavy rainfall events": 1, "Sea-level rise altering circulation": 1}
-detectability = {"Wastewater treatment plant bypass": 4, "Industrial discharge": 3,
-                  "Agricultural runoff": 2, "Urban stormwater": 3,
-                  "Heavy rainfall events": 5, "Sea-level rise altering circulation": 2}
-
-# Phase V priority favors high likelihood x consequence that is ALSO
-# hard to manage and hard to detect — those need attention first
-priority = {
-    item: bi_criteria_score[item]
-          * (6 - manageability.get(item, 3))
-          * (6 - detectability.get(item, 3))
-    for item in survivors
-}
-
-print("\\nPhase V priority ranking (candidates for full quantitative treatment):")
-for item, p in sorted(priority.items(), key=lambda kv: -kv[1]):
-    print(f"  {item:38s} priority = {p}")
+# --- Phase VII: look again at what was cut, starting with the severe ones ---
+print("\\nPhase VII, severe but cut:", [s for s, (l, c) in register.items() if s not in short and c >= 4])
 `
 },
 
@@ -3017,7 +3021,7 @@ depend too heavily on an arbitrary distributional assumption about a region of
 the data where, by definition, observations are scarce.
 </p>
 
-<hr>
+<!--figure-->
 
 <h2>The dam-failure illustration</h2>
 
@@ -3055,9 +3059,13 @@ expected-value-only comparison would have missed entirely.
   </li>
   <li>
     <strong>Dam and floodplain engineering</strong> now routinely reports an
-    expected annual damage figure <em>and</em> a separate "100-year" or
-    "500-year event" tail metric side by side — <code>f5</code> next to
-    <code>f4</code>, standard practice today rather than a novel proposal.
+    expected annual damage figure <em>and</em> a "100-year" or "500-year"
+    event side by side. That is close to PMRM in spirit, but a 100-year event is
+    not <code>f4</code>. It is a <em>threshold</em>: the level exceeded with 1%
+    probability in any year. <code>f4</code> is the <em>average</em> damage once
+    you are beyond the threshold. In finance the same pair is called Value at
+    Risk and CVaR. Two sites can share a 100-year level and still have very
+    different <code>f4</code>.
   </li>
   <li>
     <strong>PMRM itself has traveled well beyond water resources</strong> —
@@ -3246,7 +3254,7 @@ isn't a single number moving — it's the frontier itself gaining a new point.
   </li>
 </ul>
 
-<hr>
+<!--figure-->
 
 <h2>A worked tree: does monitoring earn its cost?</h2>
 
@@ -3442,7 +3450,7 @@ once.
   </li>
 </ul>
 
-<hr>
+<!--figure-->
 
 <h2>A worked two-stage tree: when a first hit lowers resilience</h2>
 
@@ -3645,7 +3653,7 @@ tail model, that trade is often the honest one to make.
   </li>
 </ul>
 
-<hr>
+<!--figure-->
 
 <h2>The real payoff: saying something beyond what you've observed</h2>
 
@@ -3656,8 +3664,17 @@ anything at all about a threshold you don't. The snippet below fits a GPD to
 a modest sample's moderate tail, then extrapolates the fitted model out to a
 threshold more extreme than anything in the sample. The naive empirical
 approach has nothing to offer at that point — no observations, no answer — while
-the extrapolated GPD estimate lands in the right neighborhood of a reference
-value computed from a vastly larger sample.
+the GPD gives a number. How good is it?
+</p>
+
+<p>
+In this record, not very. The estimate is 49.1 against a true value of 53.7,
+which sounds close until you compare the part that matters: the mean excess over
+the threshold is 4.2 instead of 8.8. Repeating the exercise with 500 other
+records shows why. Across all of them the method is nearly unbiased, but any
+single estimate can land anywhere from about 48 to 61. And the records that
+happen to contain no extreme event, about 14% of them, are the ones that
+underestimate the tail. A quiet record makes the future look safer than it is.
 </p>
 
 <hr>
@@ -3691,43 +3708,31 @@ observed, it isn't adding anything a plain average couldn't already tell you.
 import numpy as np
 from scipy import stats
 
-rng = np.random.default_rng(0)
-
-# The "true" damage-generating process (unknown to the analyst in practice)
+# The "true" damage process. Unknown to the analyst in practice.
 true_dist = stats.lognorm(s=0.6, scale=np.exp(1.95))
+extreme = true_dist.ppf(0.999)                              # exceeded once in 1 000 events
+true_f4 = true_dist.expect(lambda x: x, lb=extreme, conditional=True)
 
-# Reference f4 at a genuinely extreme threshold, from an enormous sample --
-# stands in for "the real answer," not something available in practice
-big_sample = true_dist.rvs(20_000_000, random_state=np.random.default_rng(1))
-extreme_threshold = np.quantile(big_sample, 0.999)
-true_f4_extreme = big_sample[big_sample > extreme_threshold].mean()
+def gpd_f4(sample, q=0.95):
+    """Fit a GPD above the q-quantile, then extrapolate the mean loss beyond \`extreme\`."""
+    u = np.quantile(sample, q)
+    xi, _, sigma = stats.genpareto.fit(sample[sample > u] - u, floc=0)
+    return extreme + (sigma + xi * (extreme - u)) / (1 - xi), xi
 
-# A realistic field sample: enough for a decent tail fit, but its own
-# maximum doesn't reach anywhere near the extreme threshold above
-n = 2000
-sample = true_dist.rvs(n, random_state=rng)
-fit_threshold = np.quantile(sample, 0.95)          # a moderate threshold, in-sample
-exceed = sample[sample > fit_threshold] - fit_threshold
+# --- One field record of 2 000 events that happens to miss the extreme range ---
+sample = true_dist.rvs(2000, random_state=np.random.default_rng(0))
+est, xi = gpd_f4(sample)
+print(f"Largest value on record: {sample.max():.1f}. Threshold of interest: {extreme:.1f}")
+print(f"Empirical f4 there: no data. GPD f4: {est:.1f} (shape {xi:.2f}). True f4: {true_f4:.1f}")
+print(f"Mean excess over the threshold: GPD {est - extreme:.1f}, true {true_f4 - extreme:.1f}\\n")
 
-print(f"Field sample: n={n}, max observed value = {sample.max():.2f}")
-print(f"Extreme threshold of interest: {extreme_threshold:.2f} "
-      f"(never observed in this sample)")
-
-# Naive empirical approach: can only average what it actually has
-beyond_max = sample[sample > extreme_threshold]
-naive = "undefined -- no observations that extreme" if len(beyond_max) == 0 else f"{beyond_max.mean():.2f}"
-print(f"Naive empirical f4 at the extreme threshold: {naive}")
-
-# GPD/EVT approach: fit once to the moderate, in-sample tail, then
-# extrapolate using the GPD's threshold-stability property (scale grows
-# linearly with the threshold; shape stays fixed)
-xi, loc, sigma = stats.genpareto.fit(exceed, floc=0)
-sigma_at_u = sigma + xi * (extreme_threshold - fit_threshold)
-gpd_f4_extreme = extreme_threshold + sigma_at_u / (1 - xi) if xi < 1 else np.nan
-
-print(f"GPD-extrapolated f4 at the extreme threshold: {gpd_f4_extreme:.2f}  "
-      f"(fitted shape={xi:.3f}, scale={sigma:.2f})")
-print(f"Reference 'true' f4 at that threshold: {true_f4_extreme:.2f}")
+# --- Was that luck? Repeat with 500 different records ---
+records = [true_dist.rvs(2000, random_state=np.random.default_rng(s)) for s in range(500)]
+ests = np.array([gpd_f4(r)[0] for r in records])
+missed = np.array([r.max() < extreme for r in records])
+for name, group in [("all records", ests), ("records that miss the range", ests[missed])]:
+    lo, mid, hi = np.percentile(group, [5, 50, 95])
+    print(f"{name:28s} n={len(group):3d}  median {mid:.1f}  90% of estimates {lo:.1f} to {hi:.1f}")
 `
 },
 
@@ -3818,7 +3823,7 @@ principle turns out to map onto one of the tutorials already written here.
   </li>
 </ol>
 
-<hr>
+<!--figure-->
 
 <h2>Why the FAA case study matters</h2>
 

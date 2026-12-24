@@ -1,10 +1,5 @@
-// ============================================================================
-// NEW FILE — save as components/RiskAnalysisPage.tsx
-//
-// Dedicated landing page for the "Risk & Decision Analysis" tutorial series.
-// Pulls only tutorials with that category from TUTORIALS, so it stays in
-// sync automatically as you add more — no manual list to maintain here.
-// ============================================================================
+// Landing page for the "Risk & Decision Analysis" series. It lists every tutorial
+// with that category, so new entries in constants.tsx appear automatically.
 
 import { Link } from "react-router-dom";
 import { TUTORIALS } from "../constants";
@@ -26,16 +21,17 @@ function ParetoFrontierGraphic() {
       <line x1="40" y1="20" x2="40" y2="260" stroke="#64748B" strokeWidth="1.5" />
       <line x1="40" y1="260" x2="380" y2="260" stroke="#64748B" strokeWidth="1.5" />
 
-      {/* dominated (feasible but worse) region, shaded */}
+      {/* dominated region: feasible, but another option is better on both objectives.
+          When both objectives are minimized it lies ABOVE the frontier. */}
       <path
-        d="M 40 60 C 100 60, 150 110, 190 150 C 230 190, 260 230, 380 245 L 380 260 L 40 260 Z"
+        d="M 40 60 C 60 150, 120 205, 190 222 C 250 236, 310 242, 380 245 L 380 30 L 40 30 Z"
         fill="#334155"
         fillOpacity="0.5"
       />
 
       {/* the noninferior frontier itself */}
       <path
-        d="M 40 60 C 100 60, 150 110, 190 150 C 230 190, 260 230, 380 245"
+        d="M 40 60 C 60 150, 120 205, 190 222 C 250 236, 310 242, 380 245"
         fill="none"
         stroke="#FBBF24"
         strokeWidth="3"
@@ -43,7 +39,9 @@ function ParetoFrontierGraphic() {
       />
 
       {/* chosen-compromise point (Tutorial 04's SWT best compromise) */}
-      <circle cx="190" cy="150" r="6" fill="#FBBF24" stroke="#1E2937" strokeWidth="2" />
+      <circle cx="190" cy="222" r="6" fill="#FBBF24" stroke="#1E2937" strokeWidth="2" />
+
+      <text x="230" y="120" fill="#94A3B8" fontSize="13" textAnchor="middle">dominated options</text>
 
       <text x="205" y="284" fill="#94A3B8" fontSize="12" fontFamily="ui-monospace, monospace">
         Cost →
