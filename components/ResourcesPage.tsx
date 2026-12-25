@@ -19,6 +19,8 @@ const SECTIONS: { title: string; items: Resource[] }[] = [
       { name: "Flood Risk with SAR and DEM", url: `${COLAB}/flood-risk-sar-dem.ipynb`, description: "Flood mapping from Sentinel-1 radar and elevation data." },
       { name: "Córdoba Floods", url: `${COLAB}/cordoba-floods-gee.ipynb`, description: "Flood analysis with Google Earth Engine." },
       { name: "Wildfire Burn Severity", url: `${COLAB}/wildfire-nbr.ipynb`, description: "NBR and dNBR from Sentinel-2 imagery." },
+      { name: "Remote Sensing for Agriculture: labs", url: `${COLAB}/rs-agriculture-exercises.ipynb`, description: "Eight Python exercises from the agriculture course." },
+      { name: "Remote Sensing for Agriculture: solutions", url: `${COLAB}/rs-agriculture-solutions.ipynb`, description: "The same eight labs, solved and with outputs." },
     ],
   },
   {

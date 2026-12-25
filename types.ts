@@ -22,6 +22,8 @@ export interface TutorialSection {
   level: string;
   createdAt: string;
   image?: string;
+  /** Set when the tutorial is a separate page (like /about/) instead of /tutorial/:id. */
+  url?: string;
 }
 
 export interface ChatMessage {

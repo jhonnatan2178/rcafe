@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
           input: {
             main: path.resolve(__dirname, 'index.html'),
             about: path.resolve(__dirname, 'about/index.html'),
+            agriculture: path.resolve(__dirname, 'agriculture/index.html'),
           },
         },
       },
