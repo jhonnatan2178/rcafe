@@ -181,5 +181,55 @@ export const EXTRAS: Record<string, Extra> = {
         "text": "Saldarriaga Orozco, G. J. (2012). Sensibilidad de la contaminación fotoquímica en Bogotá a la Oscilación del Sur El Niño (ENSO). MSc thesis, Universidad Nacional de Colombia."
       }
     ]
+  },
+  "nino-results": {
+    "output": "ONI +1.00 C\n  Air temperature, C     +0.5  (+0.4 to +0.5)\n  Rain, % of normal     -11.6  (-15.1 to -8.2)\n  Heat island, C         -0.7  (-1.2 to -0.1)\nONI +2.73 C\n  Air temperature, C     +1.2  (+1.0 to +1.4)\n  Rain, % of normal     -31.7  (-41.2 to -22.2)\n  Heat island, C         -1.9  (-3.4 to -0.3)\n  Careful: stronger than any event since 1990, so this goes beyond the data",
+    "quiz": [
+      {
+        "q": "Without 2015–16, the interval of the heat island effect includes zero. What do you report?",
+        "options": [
+          "The effect, and that it depends on a single event",
+          "The effect only, since the full record excludes zero",
+          "No effect at all, since one of the tests has failed"
+        ],
+        "answer": 0,
+        "why": "The full record and the test without one event are both part of the answer."
+      },
+      {
+        "q": "The ONI ranks the 2026 event first, and the RONI ranks it fourth of the five so far. Why?",
+        "options": [
+          "The two indices come from two different oceans",
+          "The RONI takes out the warming of all the tropics",
+          "The ONI is measured at night and the RONI by day"
+        ],
+        "answer": 1,
+        "why": "Part of the warmth of 2026 is the whole tropical ocean, not only El Niño."
+      }
+    ],
+    "exercise": {
+      "title": "What could \"no effect\" hide?",
+      "task": "For PM2.5, the result per +1 °C of ONI is −0.09%, with an interval from −22.41% to +28.65%. The effect was estimated on a logarithm, so it multiplies: at an ONI of 2.73 you raise (1 + effect) to the power 2.73. How large could the change in this event be, in both directions? Would you write \"El Niño does not affect PM2.5\"?",
+      "solution": "oni = 2.73\nfor name, percent in ((\"best estimate\", -0.09), (\"low end\", -22.41), (\"high end\", 28.65)):\n    change = 100*((1 + percent/100)**oni - 1)\n    print(f\"{name:14s} {percent:+6.2f}% per C  ->  {change:+6.1f}% in this event\")",
+      "output": "best estimate   -0.09% per C  ->    -0.2% in this event\nlow end        -22.41% per C  ->   -50.0% in this event\nhigh end       +28.65% per C  ->   +98.9% in this event",
+      "note": "No. In this event PM2.5 could have halved or doubled, and the data would still agree. Write that the record is too short to tell, and say how short."
+    },
+    "refs": [
+      {
+        "text": "NOAA Climate Prediction Center. ONI and RONI tables, read on 26 December 2026: cpc.ncep.noaa.gov/data/indices."
+      },
+      {
+        "text": "Data in Google Earth Engine: NOAA OISST v2.1, ERA5-Land monthly, Landsat 8 and 9 Collection 2, ESA WorldCover 2021, NASADEM, Sentinel-5P, MODIS FIRMS."
+      },
+      {
+        "text": "OpenAQ. Hourly PM2.5 and ozone from the reference stations of Bogotá, 2016–2026: openaq.org."
+      },
+      {
+        "text": "Quintana Linares, A. M. (2025). Variaciones de las islas de calor y su relación con el arbolado urbano en Bogotá usando imágenes satelitales y análisis espaciales. MSc thesis, Universidad Nacional de Colombia."
+      },
+      {
+        "text": "Poveda, G., Álvarez, D. M., & Rueda, Ó. A. (2011). Hydro-climatic variability over the Andes of Colombia associated with ENSO. Climate Dynamics, 36, 2233–2249.",
+        "doi": "10.1007/s00382-010-0931-y"
+      }
+    ]
   }
 };

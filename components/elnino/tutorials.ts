@@ -69,7 +69,7 @@ for first, last in ((1950, 1979), (1981, 2010)):
 <!--figure-->
 <h2>Does El Niño make the island worse?</h2>
 <p>Not necessarily. In a drought the grass outside the city dries out and stops evaporating, so the countryside heats up more than the city does. In the example, both get hotter and the difference between them falls from 8.0 to 4.2 °C. A report that gives only the difference would call this an improvement.</p>
-<p>These are illustrative values from a simple energy balance, not measurements of Bogotá. Whether it happens in the real city is a question for data. So always report three numbers: the city, the countryside and the gap.</p>
+<p>These are illustrative values from a simple energy balance, not measurements of Bogotá. The <a href="/tutorial/nino-results">results</a> show what the real city does. Always report three numbers: the city, the countryside and the gap.</p>
 <h2>Mapping Bogotá fairly</h2>
 <ol><li><strong>Compare at the same height.</strong> The eastern hills are cooler mostly because they are higher. Use rural ground of the Sabana at a similar height as the reference.</li>
 <li><strong>Look for groups.</strong> One very hot pixel may be a metal roof. The Gi* score in the exercise finds clusters of hot pixels.</li>
@@ -160,7 +160,7 @@ print(f"95% interval:               {np.percentile(boot, 2.5):+.2f} to {np.perce
 <li><strong>Low-cost sensors</strong> fill the gaps between stations, after a correction for humidity. The exercise does one.</li></ul>
 <p>El Niño comes every few years, so a record from 2018 holds very few events. Count the events and not the months, as in <a href="/tutorial/ts-memory">Memory: Why 732 Months Can Be Worth 72</a>.</p>
 <h2>Take it to real data</h2>
-<p>The <a href="https://colab.research.google.com/github/jhonnatan2178/rcafe/blob/main/notebooks/el-nino-bogota.ipynb" target="_blank" rel="noopener noreferrer">Bogotá workbook</a> does all four parts with real data: NOAA indices, Landsat, ERA5-Land, Sentinel-5P and ground stations. You need an Earth Engine project. <strong>It has been tested only with simulated data so far</strong>, so check its results before you use them.</p>`,
+<p>The <a href="https://colab.research.google.com/github/jhonnatan2178/rcafe/blob/main/notebooks/el-nino-bogota.ipynb" target="_blank" rel="noopener noreferrer">Bogotá workbook</a> does all four parts with real data: NOAA indices, Landsat, ERA5-Land, Sentinel-5P and ground stations. You need an Earth Engine project. The results are in <a href="/tutorial/nino-results">What the Data Say About Bogotá</a>.</p>`,
     codeSnippet: `# The air over a city as a box: pollution goes in, wind and rain take it out (illustrative values)
 def box(mixing=1200, rainy_hours=.10, smoke=2.0, wind=1.5, street=4320, regional=3.0, washed=True):
     """Mean concentration, ug/m3. mixing: depth of the mixed layer, m. street: emissions, ug/m2/h."""
@@ -176,5 +176,62 @@ for name, change in (("deeper mixing (+24%)", dict(mixing=1200*1.24)), ("half of
 
 gas = dict(washed=False, regional=0, smoke=0)          # NO2 comes mostly from the streets of the city
 print(f"NO2 with deeper mixing: {100*(box(mixing=1200*1.24, **gas)/box(**gas) - 1):+.0f}%")`,
+  },
+  {
+    id: "nino-results",
+    title: "05 - Results: What the Data Say About Bogotá",
+    description: "Real results from December 2026: maps, warming, rain, heat islands, trees and air, and which answers hold up.",
+    language: Language.PYTHON,
+    category: "El Niño in Bogotá",
+    level: "Intermediate",
+    createdAt: "2026-12-26",
+    image: "/images/tutorials/nino-results.svg",
+    content: `<p>The first four tutorials explain what El Niño <em>could</em> do to Bogotá. Here are the results from real data, computed on 26 December 2026 with the workbook of this series. Each number comes with its uncertainty, because half of the lesson is knowing which ones to trust.</p>
+<h2>The ocean: first or fourth of five?</h2>
+<img src="/images/nino/ocean-map.webp" width="909" height="426" loading="lazy" alt="Map of the tropical Pacific in December 2026, with water more than 4 degrees warmer than normal from the central Pacific to Peru">
+<p>Compare the five events of the chart, and both answers are in the official data. In October 2026 the ONI was +2.73 °C, above the peaks of 2015 (2.59) and 1997 (2.37). The RONI, which removes the warming of the whole tropical ocean, was +2.15 °C, still below 1982 (2.40), 1997 (2.28) and 2015 (2.25). The event had not finished, so its peak may be higher.</p>
+<img src="/images/nino/oni-roni.webp" width="1013" height="392" loading="lazy" alt="ONI and RONI curves of five El Niño events. The 2026 event is the highest in the ONI, and similar to 1982, 1997 and 2015 in the RONI">
+<h2>What is solid: warmer and drier</h2>
+<p>For each +1 °C of ONI, Bogotá is 0.45 °C warmer and gets 11.6% less rain two months later. The intervals are narrow, and the answer hardly moves when we use the RONI, remove 2015–16 or remove 2026.</p>
+<img src="/images/nino/climate-link.webp" width="994" height="379" loading="lazy" alt="Effect on temperature and rain in Bogotá from 0 to 6 months after the ocean signal. Temperature is always above zero and rain always below">
+<!--figure-->
+<h2>What is likely, but not proven: a smaller heat island</h2>
+<p>The gap between city and countryside shrinks by 0.68 °C per °C of ONI. Nobody got cooler: the countryside warmed by 1.44 °C and the city by about 0.76, although the interval of the city still touches zero. This is what <a href="/tutorial/nino-heat">Heat Islands</a> predicted for a drought.</p>
+<img src="/images/nino/heat-gap.webp" width="908" height="358" loading="lazy" alt="City minus countryside surface temperature by month from 2014 to 2026. The two lowest values are from the El Niño of 2015 and 2016">
+<p>But look at the dark red points of 2015–16. Without that single event the interval includes zero (−0.98 to +0.01), and without 2026 it does too. There are only 51 usable satellite scenes in 13 years. So this is a good hypothesis, and not yet a result to build a policy on.</p>
+<h2>Where the city is hottest</h2>
+<img src="/images/nino/heat-map.webp" width="1295" height="884" loading="lazy" alt="Two maps of Bogotá. Left: surface temperature minus the rural reference, hottest in the west and centre-south and coolest in the eastern hills. Right: hot spots, mostly in Puente Aranda, Engativá, Fontibón and Kennedy">
+<p>The largest hot spots are near Puente Aranda, Kennedy, Engativá, Tunjuelito and Fontibón, between 8 and 9.5 °C above rural ground at a similar height. Tree cover in the ten largest is about 1% or less. The names are the nearest label on the map, not exact boundaries. The map shows roofs and streets at about 10 in the morning, not the air at night, and large metal roofs can confuse the sensor.</p>
+<h2>Trees</h2>
+<img src="/images/nino/trees.webp" width="1198" height="407" loading="lazy" alt="Left: blocks with more tree cover are cooler than their neighbours, up to 3.7 degrees. Right: treeless blocks close to trees are up to 1.8 degrees cooler than those 420 to 600 metres away">
+<p>Comparing only neighbours, 10 points more tree cover go with a surface 0.75 °C cooler (0.70 to 0.79). The simple comparison of the whole city gives 1.14 °C, so about a third of it was not the trees. Built blocks without trees are also cooler when trees are near: about 1.8 °C within 60 m, fading after some 300 m.</p>
+<p>This is an association at the surface. As <a href="/tutorial/nino-trees">Trees</a> explains, the air cools much less.</p>
+<h2>What these data cannot tell: the air</h2>
+<table><thead><tr><th>Per +1 °C of ONI</th><th>Effect</th><th>95% interval</th></tr></thead><tbody>
+<tr><td>PM2.5, 18 stations</td><td>−0.1%</td><td>−22% to +29%</td></tr>
+<tr><td>Ozone, 15 stations</td><td>+4.3%</td><td>−5% to +14%</td></tr>
+<tr><td>NO₂, satellite</td><td>−4.1%</td><td>−16% to +10%</td></tr>
+<tr><td>Fires in the Orinoco</td><td>+19%</td><td>−5% to +48%</td></tr></tbody></table>
+<p>Every interval includes zero. That does not mean "no effect". The PM2.5 record starts in 2016 and is worth only about four independent years, so it could hide a large change in either direction. The exercise shows how large.</p>
+<p>We also left out the satellite smoke index. It jumps in the middle of 2021, which looks like a change in the data processing. It is a real example of <a href="/tutorial/ts-breaks">a step that is not a trend</a>.</p>
+<h2>How it was done</h2>
+<p>Air temperature and rain come from ERA5-Land (cells of about 11 km) since 1990, surface temperature from Landsat 8 and 9, trees from ESA WorldCover 2021, and air quality from Sentinel-5P and the reference stations in OpenAQ. The model removes the season and the long trend, and leaves out one year at a time to measure the uncertainty. You can repeat everything with the <a href="https://colab.research.google.com/github/jhonnatan2178/rcafe/blob/main/notebooks/el-nino-bogota.ipynb" target="_blank" rel="noopener noreferrer">Bogotá workbook</a>. Results will change a little as new data arrive.</p>`,
+    codeSnippet: `import numpy as np
+
+# Results of the Bogota workbook, run on 26 December 2026: effect per +1 C of ONI and its 95% interval
+RESULTS = {"Air temperature, C":  (0.45, 0.38, 0.51),
+           "Rain, % of normal":   (-11.62, -15.09, -8.15),
+           "Heat island, C":      (-0.68, -1.25, -0.11)}
+STRONGEST_BEFORE = 2.59                                 # ONI peak of 2015-16
+
+def expected(oni):
+    print(f"ONI {oni:+.2f} C")
+    for name, r in RESULTS.items():
+        mid, a, b = (oni*v for v in r)
+        print(f"  {name:20s} {mid:+6.1f}  ({min(a, b):+.1f} to {max(a, b):+.1f})")
+    if oni > STRONGEST_BEFORE: print("  Careful: stronger than any event since 1990, so this goes beyond the data")
+
+expected(1.0)
+expected(2.73)                                          # October 2026`,
   },
 ];

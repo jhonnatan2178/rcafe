@@ -3,7 +3,7 @@ import { TUTORIALS } from "../../constants";
 import { SERIES } from "./config";
 
 // Numbered list of every tutorial in a series, oldest first.
-export function SeriesIndex({ category, title = "The series, in order", intro }: { category: string; title?: string; intro?: string }) {
+export function SeriesIndex({ category, title = "The series, in order" }: { category: string; title?: string }) {
   const items = TUTORIALS.filter((t) => t.category === category).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return (
     <section className="max-w-4xl mx-auto px-6 py-20" style={SERIES[category].colors}>
@@ -11,7 +11,6 @@ export function SeriesIndex({ category, title = "The series, in order", intro }:
         <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
         <span className="font-mono text-sm text-slate-500">{items.length} tutorials</span>
       </div>
-      {intro && <p className="text-lg text-slate-700 -mt-6 mb-4 max-w-2xl">{intro}</p>}
       <ol className="divide-y divide-slate-200">
         {items.map((t, i) => (
           <li key={t.id} className="py-8 group">
