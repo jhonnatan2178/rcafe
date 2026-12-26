@@ -70,9 +70,36 @@ function Air() {
   </>;
 }
 
+// Effect per +1 C of ONI with its 95% interval, from the workbook run of 26 December 2026.
+const RESULTS = [
+  { name: "Temperature", e: [0.45, 0.38, 0.51], y: [-1, 2], yt: [-1, 0, 1, 2], yl: "change in air temperature, °C", unit: " °C", d: 1 },
+  { name: "Rain", e: [-11.62, -15.09, -8.15], y: [-60, 40], yt: [-60, -40, -20, 0, 20, 40], yl: "change in rain, % of normal", unit: "%", d: 0 },
+  { name: "Heat island", e: [-0.68, -1.25, -0.11], y: [-4, 2], yt: [-4, -2, 0, 2], yl: "change in the gap, °C", unit: " °C", d: 1 },
+  { name: "PM2.5", e: [-0.09, -22.41, 28.65], y: [-60, 120], yt: [-60, 0, 60, 120], yl: "change in PM2.5, %", unit: "%", d: 0 },
+];
+function Results() {
+  const [k, setK] = useState(0), [oni, setOni] = useState(2.7), r = RESULTS[k];
+  // PM2.5 was estimated on a logarithm, so its effect multiplies.
+  const at = (v: number, o: number) => (r.name === "PM2.5" ? 100 * ((1 + v / 100) ** o - 1) : v * o);
+  const [mid, lo, hi] = r.e.map((v) => at(v, oni)), xs = span(0, 3, 40);
+  const show = (v: number) => { const t = Math.abs(v).toFixed(r.d); return `${Number(t) === 0 ? "" : v < 0 ? "−" : "+"}${t}${r.unit}`; };
+  return <>
+    <div className="flex flex-wrap gap-2 mb-2">{RESULTS.map((q, i) => <button key={q.name} type="button" aria-pressed={i === k} onClick={() => setK(i)} className={tab(i === k)}>{q.name}</button>)}</div>
+    <Slider label="Strength of El Niño (ONI)" value={oni} set={setOni} min={0} max={3} step={0.1} show={`+${oni.toFixed(1)} °C`} />
+    <Plot x={[0, 3]} y={r.y as [number, number]} xt={[0, 0.5, 1, 1.5, 2, 2.5, 3]} yt={r.yt} xl="ONI, °C" yl={r.yl} label={`${r.name} in Bogotá against the strength of El Niño`}>
+      {(X, Y) => <><rect x={X(2.59)} width={X(3) - X(2.59)} y={Y(r.y[1])} height={Y(r.y[0]) - Y(r.y[1])} fill="#E2E8F0" />
+        <path d={`${path(xs.map((o) => [X(o), Y(at(r.e[2], o))]))}${[...xs].reverse().map((o) => `L${X(o)} ${Y(at(r.e[1], o))}`).join("")}Z`} fill={A} fillOpacity="0.18" />
+        <line x1={X(0)} x2={X(3)} y1={Y(0)} y2={Y(0)} stroke={INK} /><path d={path(xs.map((o) => [X(o), Y(at(r.e[0], o))]))} fill="none" stroke={A} strokeWidth="4" />
+        <circle cx={X(oni)} cy={Y(mid)} r="8" fill={INK} /></>}
+    </Plot>
+    <Say>{oni === 0 ? "A neutral ocean: nothing to add." : `Expected change: ${show(mid)}, between ${show(lo)} and ${show(hi)}. ${lo < 0 && hi > 0 ? "The band includes zero, so the data can't tell the direction." : r.name === "Heat island" ? "The band excludes zero, but not once 2015–16 is left out." : "The whole band is on one side of zero."}${oni > 2.59 ? " The grey area is beyond the strongest past event, so nobody has data there yet." : ""}`}</Say>
+  </>;
+}
+
 export const FIGURES: Figures = {
   "nino-ocean": { title: "Compare six warm events", Figure: Ocean },
   "nino-heat": { title: "Dry out the countryside", Figure: Heat },
   "nino-trees": { title: "Trees, or the hills?", Figure: Trees },
   "nino-air": { title: "Fill and empty the box", Figure: Air },
+  "nino-results": { title: "What to expect at each strength", Figure: Results },
 };
