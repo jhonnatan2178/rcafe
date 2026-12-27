@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 // ─── tiny helpers ────────────────────────────────────────────────────────────
 function CopyButton({ code }) {
@@ -424,6 +425,8 @@ print(select(basins_m, name, area_km2, elev_mean, elev_max))`;
           <li><strong>raster_dem.png</strong> — a terrain-coloured elevation raster</li>
           <li><strong>A table</strong> printed in your console showing mean and max elevation per basin — this is zonal statistics: raster values summarised by vector zones</li>
         </ol>
+        <p style={styles.p}>The companion notebook does the same with one real basin, the Sinú in northern Colombia:</p>
+        <TutorialImages id="vector-vs-raster" slot="output" />
         <Callout type="info">
           Don't have the files yet? Download a free DEM from{" "}
           <a href="https://earthexplorer.usgs.gov" target="_blank" rel="noopener noreferrer"

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 function CopyButton({ targetId }) {
   const [copied, setCopied] = useState(false);
@@ -517,6 +518,7 @@ export default function CordobaFloodGEE() {
           isolating 24 municipalities.
         </p>
         <EventStats />
+        <TutorialImages id="cordoba-gee" slot="intro" />
         <p style={s.p} style={{ marginTop: 16 }}>
           The disaster was exacerbated by the Urrá hydroelectric dam on the Sinú River,
           whose management became a point of political and scientific controversy during the
@@ -557,6 +559,7 @@ export default function CordobaFloodGEE() {
       <div style={s.section}>
         <h2 style={s.h2}>Step-by-step analysis</h2>
         <WorkflowStepper />
+        <TutorialImages id="cordoba-gee" slot="output" />
       </div>
 
       {/* Validation */}

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function CopyButton({ targetId }) {
@@ -490,6 +491,7 @@ cat("Saved: burn_severity.tif\\n")`;
             <CodeBlock id="r-main" lang="r">{rCode}</CodeBlock>
           </>
         )}
+        <TutorialImages id="r-wildfire-nbr" slot="output" />
       </div>
 
       {/* Data sources */}

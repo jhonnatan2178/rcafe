@@ -157,6 +157,19 @@ conda install -c conda-forge \\
   matplotlib pandas numpy
 </code></pre>
 
+<h3><strong>Test it with a map</strong></h3>
+
+<p>Run this in Python. If a world map opens, everything works.</p>
+
+<pre><code>
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+url = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
+gpd.read_file(url).plot(column="CONTINENT", cmap="Set2", figsize=(10, 5))
+plt.show()
+</code></pre>
+<!--images-->
 <section class="mt-16">
 
   <h2>Core GIS Libraries: Python vs R</h2>
@@ -1272,6 +1285,7 @@ publication-ready maps.
 
 <hr>
 
+<!--images-->
 <h2>Why Sentinel-2 for water quality?</h2>
 
 <p>

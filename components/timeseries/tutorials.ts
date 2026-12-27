@@ -401,7 +401,7 @@ for h, r in rows.items():
 <ol><li>You need a free Google Earth Engine account and a project. Write your project name in the second line.</li>
 <li>Change <code>POINT</code>. The example lies near the Ciénaga Grande de Santa Marta, Colombia.</li>
 <li>Look at old images of the place and check that the training years, 2014 to 2019, were stable. If a change happened inside them, the model learns it as normal.</li></ol>
-<p><strong>This script has no output on this page.</strong> It was tested with simulated images, where it found a planted change, but not against the live Earth Engine service. Your numbers depend on your place.</p>
+<p><strong>The chart below the script comes from simulated images.</strong> There the script found a planted change, but it was not against the live Earth Engine service. Your numbers depend on your place.</p>
 <h2>Read the result with care</h2>
 <ul><li><strong>Longest gap.</strong> A change inside a gap of four months cannot be dated better than four months.</li>
 <li><strong>Model error.</strong> Above about 0.1 NDVI, the place has no stable season, and the alarm means little.</li>

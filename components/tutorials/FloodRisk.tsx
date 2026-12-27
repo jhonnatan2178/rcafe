@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 function CopyButton({ targetId }) {
@@ -628,6 +629,7 @@ export default function FloodRisk() {
           inspect the histogram of your specific image first.
         </p>
         <ThresholdExplorer />
+        <TutorialImages id="python-flood-risk" slot="intro" />
       </div>
 
       {/* Workflow stepper */}
@@ -659,6 +661,7 @@ export default function FloodRisk() {
             <CodeBlock id="full-r" lang="r">{FULL_R}</CodeBlock>
           </>
         )}
+        <TutorialImages id="python-flood-risk" slot="output" />
       </div>
 
       {/* Data sources */}

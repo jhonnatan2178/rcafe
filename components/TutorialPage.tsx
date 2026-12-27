@@ -5,6 +5,7 @@
 import { useParams, Link } from "react-router-dom";
 import { TUTORIALS } from "../constants";
 import { lazy, Suspense, useEffect } from "react";
+import TutorialImages from "./TutorialImages";
 
 // ── lazy-load each tutorial component ────────────────────────────────────────
 const VectorVsRaster  = lazy(() => import("./tutorials/VectorVsRaster"));
@@ -61,6 +62,7 @@ const PROSE_EMERALD =
 
 // ── fallback: render HTML content from constants ──────────────────────────────
 function HTMLTutorial({ tutorial }: { tutorial: any }) {
+  const [before, after] = tutorial.content.split("<!--images-->");
   return (
     <>
       {tutorial.image ? (
@@ -90,13 +92,16 @@ function HTMLTutorial({ tutorial }: { tutorial: any }) {
       <section className="max-w-4xl mx-auto py-20 px-6">
         <div
           className={PROSE_EMERALD}
-          dangerouslySetInnerHTML={{ __html: tutorial.content }}
+          dangerouslySetInnerHTML={{ __html: before }}
         />
+        <TutorialImages id={tutorial.id} slot="intro" />
+        {after && <div className={PROSE_EMERALD} dangerouslySetInnerHTML={{ __html: after }} />}
         {tutorial.codeSnippet && (
           <pre className={`bg-slate-900 text-emerald-300 p-6 rounded-xl mt-12 overflow-x-auto text-sm`}>
             <code>{tutorial.codeSnippet}</code>
           </pre>
         )}
+        <TutorialImages id={tutorial.id} slot="output" />
       </section>
     </>
   );
