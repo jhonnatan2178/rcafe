@@ -11,7 +11,7 @@ export interface Extra {
   output: string;
   quiz: { q: string; options: string[]; answer: number; why: string }[];
   exercise: { title: string; task: string; solution: string; output: string; note: string };
-  refs: { text: string; doi?: string }[];
+  refs: { text: string; doi?: string; url?: string }[];
 }
 export type Figures = Record<string, { title: string; Figure: React.ComponentType }>;
 const COLAB = "https://colab.research.google.com/github/jhonnatan2178/rcafe/blob/main/notebooks/";
@@ -93,7 +93,7 @@ export default function SeriesTutorial({ tutorial, figures, extras }: { tutorial
 
         <section className="mt-14">
           <h2 className="text-2xl font-bold text-slate-900">Worked example in Python</h2>
-          <p className="mt-2"><a href={COLAB + conf.notebook} target="_blank" rel="noopener noreferrer" className="text-[color:var(--a700)] font-semibold underline">Open the series notebook in Colab</a></p>
+          <p className="mt-2"><a href={COLAB + conf.notebook} target="_blank" rel="noopener noreferrer" className="text-[color:var(--a700)] font-semibold underline">Open the notebook in Colab</a></p>
           <Code code={tutorial.codeSnippet.trim()} />
           {extra?.output && <Output text={extra.output} />}
           <TutorialImages id={tutorial.id} slot="output" />
@@ -118,7 +118,7 @@ export default function SeriesTutorial({ tutorial, figures, extras }: { tutorial
             <section className="mt-14">
               <h2 className="text-2xl font-bold text-slate-900 mb-3">References</h2>
               <ul className="space-y-3 text-slate-700">
-                {extra.refs.map((r) => <li key={r.text}>{r.text}{r.doi && <> <a className="text-[color:var(--a700)] underline break-words" href={`https://doi.org/${r.doi}`} target="_blank" rel="noopener noreferrer">doi:{r.doi}</a></>}</li>)}
+                {extra.refs.map((r) => <li key={r.text}>{r.text}{r.doi && <> <a className="text-[color:var(--a700)] underline break-words" href={`https://doi.org/${r.doi}`} target="_blank" rel="noopener noreferrer">doi:{r.doi}</a></>}{r.url && <> <a className="text-[color:var(--a700)] underline break-words" href={r.url} target="_blank" rel="noopener noreferrer">{r.url.replace("https://", "")}</a></>}</li>)}
               </ul>
             </section>
           </>
@@ -127,7 +127,7 @@ export default function SeriesTutorial({ tutorial, figures, extras }: { tutorial
         <nav aria-label="Series" className="mt-16 pt-6 border-t border-slate-200 grid sm:grid-cols-2 gap-6">
           <div>{prev && <Link to={`/tutorial/${prev.id}`} className="text-[color:var(--a700)] font-semibold hover:underline">← {name(prev)}</Link>}</div>
           <div className="sm:text-right">{next ? <Link to={`/tutorial/${next.id}`} className="text-[color:var(--a700)] font-semibold hover:underline">{name(next)} →</Link>
-            : <Link to={conf.path} className="text-[color:var(--a700)] font-semibold hover:underline">Back to the series</Link>}</div>
+            : <Link to={conf.path} className="text-[color:var(--a700)] font-semibold hover:underline">{conf.path === "/tutorials" ? "All tutorials" : "Back to the series"}</Link>}</div>
         </nav>
       </article>
     </div>

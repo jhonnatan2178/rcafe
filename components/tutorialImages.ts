@@ -321,4 +321,22 @@ export const TUTORIAL_IMAGES: Record<string, Partial<Record<Slot, TutorialImage[
         caption: "Each push on its own, and all three together. The dashed line is the normal month." },
     ],
   },
+  "mapocho-mine-spill": {
+    intro: [
+      { file: "mapocho-map", width: 1351, height: 1452,
+        alt: "Satellite map from Los Bronces mine in the snow down to Santiago, with the river gauge",
+        caption: "From the mine to the city. The gauge at Los Almendros is the last check before Santiago. Image: Sentinel-2, 28 November 2026 (contains modified Copernicus data), processed by G. A. Olivares. Rivers: © OpenStreetMap contributors." },
+      { file: "mapocho-satellite", width: 1511, height: 631,
+        alt: "The mine in October under snow and in November with larger ponds",
+        caption: "One month of snowmelt at the mine. The green pond in the pit about doubled, and a second one appeared. Contains modified Copernicus Sentinel data (2026), processed by G. A. Olivares." },
+    ],
+    output: [
+      { file: "mapocho-river", width: 1511, height: 1031,
+        alt: "Hourly conductivity and pH from 2 to 23 December with several pulses",
+        caption: "What the gauge recorded. When conductivity rises sharply, the pH usually falls. Provisional data from the Chilean water authority (DGA)." },
+      { file: "mapocho-samples", width: 1511, height: 831,
+        alt: "Manganese against conductivity in samples, with two fitted lines and three test samples",
+        caption: "The line that turns conductivity into manganese, and its test. The main test sample lies below the line, so our estimate of the mass is probably too high." },
+    ],
+  },
 };

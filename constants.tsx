@@ -1,4 +1,5 @@
 import { Language, TutorialSection } from './types';
+import { CASES } from './components/cases/tutorials';
 import { TIME_SERIES } from './components/timeseries/tutorials';
 import { EL_NINO } from './components/elnino/tutorials';
 
@@ -3972,4 +3973,5 @@ for i, (statement, tutorial) in enumerate(principles, start=1):
 
   ...TIME_SERIES,
   ...EL_NINO,
+  ...CASES,
 ];

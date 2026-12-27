@@ -6,7 +6,8 @@ import { TUTORIALS } from "../../constants";
 import { EXTRAS as risk } from "../../components/risk/extras";
 import { EXTRAS as series } from "../../components/timeseries/extras";
 import { EXTRAS as nino } from "../../components/elnino/extras";
+import { EXTRAS as cases } from "../../components/cases/extras";
 
-const extras: Record<string, { output: string }> = { ...risk, ...series, ...nino };
+const extras: Record<string, { output: string }> = { ...risk, ...series, ...nino, ...cases };
 const out = Object.fromEntries(TUTORIALS.map((t) => [t.id, { code: t.codeSnippet, output: extras[t.id]?.output ?? "" }]));
 fs.writeFileSync("scripts/figures/.cache/code.json", JSON.stringify(out, null, 1));
