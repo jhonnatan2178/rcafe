@@ -1,4 +1,4 @@
-// Texts and worked code of the El Niño in Bogotá series.
+// Texts and worked code of the El Niño in Colombia and Ecuador series.
 import { Language, TutorialSection } from "../../types";
 
 export const EL_NINO: TutorialSection[] = [
@@ -7,7 +7,7 @@ export const EL_NINO: TutorialSection[] = [
     title: "01 - The Ocean: What El Niño Is and How It Is Measured",
     description: "Warm water, weak winds, and why the definition of \"normal\" matters, with 61 years of real sea temperatures.",
     language: Language.PYTHON,
-    category: "El Niño in Bogotá",
+    category: "El Niño in Colombia and Ecuador",
     level: "Beginner",
     createdAt: "2026-12-24",
     image: "/images/tutorials/nino-ocean.svg",
@@ -57,7 +57,7 @@ for first, last in ((1950, 1979), (1981, 2010)):
     title: "02 - Heat Islands: Hot Ground, Hot Air and Drought",
     description: "Why cities heat up, what a satellite really sees, and why a drought can shrink the heat island while everyone gets hotter.",
     language: Language.PYTHON,
-    category: "El Niño in Bogotá",
+    category: "El Niño in Colombia and Ecuador",
     level: "Intermediate",
     createdAt: "2026-12-24",
     image: "/images/tutorials/nino-heat.svg",
@@ -93,7 +93,7 @@ for name, city, rural, energy in (("Normal month", .20, .60, 450), ("Drought", .
     title: "03 - Trees: How Much Do They Really Cool?",
     description: "Shade and transpiration, the difference between surface and air, and a fair way to compare blocks with and without trees.",
     language: Language.PYTHON,
-    category: "El Niño in Bogotá",
+    category: "El Niño in Colombia and Ecuador",
     level: "Intermediate",
     createdAt: "2026-12-24",
     image: "/images/tutorials/nino-trees.svg",
@@ -139,7 +139,7 @@ print(f"95% interval:               {np.percentile(boot, 2.5):+.2f} to {np.perce
     title: "04 - The Air: Smoke, Rain and Mixing",
     description: "El Niño pushes air pollution in both directions. A simple box model shows why, and which sensors can tell.",
     language: Language.PYTHON,
-    category: "El Niño in Bogotá",
+    category: "El Niño in Colombia and Ecuador",
     level: "Advanced",
     createdAt: "2026-12-24",
     image: "/images/tutorials/nino-air.svg",
@@ -176,5 +176,54 @@ for name, change in (("deeper mixing (+24%)", dict(mixing=1200*1.24)), ("half of
 
 gas = dict(washed=False, regional=0, smoke=0)          # NO2 comes mostly from the streets of the city
 print(f"NO2 with deeper mixing: {100*(box(mixing=1200*1.24, **gas)/box(**gas) - 1):+.0f}%")`,
+  },
+  {
+    id: "nino-rain",
+    title: "05 - The Rain: Why the Coast of Ecuador Floods",
+    description: "The same El Niño dries the Andes of Colombia and floods Guayaquil. 46 years of real rain show when, and why the label can mislead.",
+    language: Language.PYTHON,
+    category: "El Niño in Colombia and Ecuador",
+    level: "Intermediate",
+    createdAt: "2026-12-27",
+    image: "/images/tutorials/nino-rain.svg",
+    content: `<p>The same El Niño can dry the hills around Bogotá and flood the streets of Guayaquil. This part uses 46 years of rain over Ecuador, from satellites and rain gauges combined (CHIRPS). It is all real data.</p>
+<h2>Why warm water brings rain here</h2>
+<p>In most years, cold water off Peru and Ecuador cools the air above it. Cool air is heavy and does not rise, so few storms form. When the sea warms, the air above it becomes warm and wet, rises, and rains over the coast. The Colombian Andes often get the opposite, as the rising air moves away from them.</p>
+<!--figure-->
+<h2>Three things to notice</h2>
+<ol><li><strong>The season decides.</strong> One extra degree in the sea goes with about 68 mm more rain per month from January to May, and only 9 mm from July to November. In the first months of the year the sea is already warm, so a little more is enough for storms. Two giant events pull these numbers up. Without 1982–83 and 1997–98 they are 48 and 4 mm.</li>
+<li><strong>The label is not the rain.</strong> The El Niño of 2015–16 was one of the strongest in the central Pacific, yet the coast got 93% of its normal rain in 2016. In 2017 only the water near the coast was warm, and the coast got 158%. In 2025 there was no El Niño, and it got 150%. For floods in Ecuador, watch Niño 1+2, the box next to the coast.</li>
+<li><strong>One country, two answers.</strong> The Amazon side of Ecuador hardly changed in 1983 and 1998 (104% and 98%). A national average would hide the flood.</li></ol>
+<h2>And this year?</h2>
+<p>An El Niño is under way as this is written, in December 2026. From September to November, the coast got almost three times its normal rain, the same as in 1997. That sounds alarming, but these are dry months: three times normal is 300 mm in three months, while February 1998 alone brought 800 mm. The heavy season starts in January.</p>
+<p>This does not tell us that 1998 will repeat. The exercise shows why. For warnings, follow INAMHI, the weather service of Ecuador, and not a tutorial.</p>
+<h2>What these data cannot show</h2>
+<ul><li><strong>They are averages of six provinces.</strong> A single town can get far more rain, or far less.</li>
+<li><strong>Rain is not a flood.</strong> Rivers, tides, drains and where people live decide the damage.</li>
+<li><strong>Satellites miss some extreme rain.</strong> For a design or a study, compare them with rain gauges.</li></ul>`,
+    codeSnippet: `import numpy as np, pandas as pd, statsmodels.api as sm
+
+# REAL DATA: mean rainfall over the coast and the Amazon of Ecuador, mm per month (CHIRPS, 1981-2026)
+rain = pd.read_csv("https://raw.githubusercontent.com/jhonnatan2178/rcafe/main/notebooks/data/ecuador-rain.csv", index_col="month", parse_dates=True)
+base = rain.loc["1991":"2020"]
+normal = base.groupby(base.index.month).mean()               # the usual rain of each calendar month
+
+print("1. Whole years, in % of normal")
+years = 100*rain.groupby(rain.index.year).sum()/normal.sum()
+for year, what in ((1983, "strong El Nino"), (1998, "strong El Nino"), (2016, "strong El Nino"), (2017, "coast warm, Pacific not"), (2025, "no El Nino")):
+    print(f"   {year}  coast {years.coast[year]:4.0f}   amazon {years.amazon[year]:4.0f}   {what}")
+
+print("2. Extra rain on the coast for each extra degree in the sea (1981-2010)")
+sst = sm.datasets.elnino.load_pandas().data.set_index("YEAR").stack()
+sst.index = pd.date_range("1950-01", periods=len(sst), freq="MS")
+both = rain.join(sst.rename("sea"), how="inner")
+extra = both - both.groupby(both.index.month).transform("mean")
+for name, months in (("January to May", range(1, 6)), ("July to November", range(7, 12))):
+    e = extra[extra.index.month.isin(months)]
+    print(f"   {name:17s} {np.polyfit(e.sea, e.coast, 1)[0]:3.0f} mm per month")
+
+print("3. September to November 2026, in % of normal")
+now = 100*rain.loc["2026-09":"2026-11"].sum()/normal.loc[9:11].sum()
+print(f"   coast {now.coast:.0f}, amazon {now.amazon:.0f}")`,
   },
 ];

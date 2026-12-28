@@ -321,6 +321,18 @@ export const TUTORIAL_IMAGES: Record<string, Partial<Record<Slot, TutorialImage[
         caption: "Each push on its own, and all three together. The dashed line is the normal month." },
     ],
   },
+  "nino-rain": {
+    intro: [
+      { file: "nino-rain-map", width: 953, height: 1151,
+        alt: "Map of Ecuador with the coastal and the Amazon provinces, next to the Niño 1+2 box in the ocean",
+        caption: "The two regions of this tutorial, and the part of the sea that matters most for the coast. Base map: Natural Earth." },
+    ],
+    output: [
+      { file: "nino-rain", width: 1511, height: 1071,
+        alt: "Yearly rain from 1981 to 2025: the coast has five very wet years, the Amazon has none",
+        caption: "Five years stand out on the coast (green), and none in the Amazon. The strong El Niño of 2015–16 is not one of them. The dashed line is normal rain. Data: CHIRPS v2.0." },
+    ],
+  },
   "mapocho-mine-spill": {
     intro: [
       { file: "mapocho-map", width: 1351, height: 1452,

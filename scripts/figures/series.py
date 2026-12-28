@@ -240,6 +240,17 @@ def nino_air(id):
     for i, c in enumerate(C): ax.text(c + .3, i, f"{c:.1f}" + (f"  ({100*(c/n0 - 1):+.0f}%)".replace("-", "−") if i else ""), va="center", bbox=dict(fc="white", ec="none", pad=1))
     ax.set(yticks=y, yticklabels=names, xlim=(0, 24), xlabel="PM2.5, µg/m³ (illustrative)"); ax.invert_yaxis(); return fig
 
+@fig_
+def nino_rain(id):
+    v = run(id); y = v["years"].loc[:2025]; hot = {1983: "1983", 1998: "1998", 2017: "2017", 2023: "2023", 2025: "2025", 2016: "2016"}
+    fig, ax = axes(5.2, 2, 1, sharex=True, sharey=True)
+    for a, k, t in ((ax[0], "coast", "Coast"), (ax[1], "amazon", "Amazon")):
+        a.bar(y.index, y[k], width=.78, color=["#94A3B8" if q not in hot or q == 2016 else TEAL for q in y.index] if k == "coast" else "#94A3B8"); a.axhline(100, color=INK, ls="--", lw=1.2); a.set_title(t); a.set(ylim=(0, 240), yticks=[0, 100, 200], xlim=(1980, 2026))
+    for q, n in hot.items():
+        if q != 2016: ax[0].text(q, y.coast[q] + 5, n, ha="center", fontsize=11)
+    ax[0].annotate("2016", (2016, y.coast[2016]), (2013, 150), ha="center", fontsize=11, arrowprops=dict(arrowstyle="-", color=INK, lw=1))
+    fig.supylabel("rain of the year, % of normal", fontsize=12); return fig
+
 if __name__ == "__main__":
     for id, f in F.items():
         if len(sys.argv) > 1 and id not in sys.argv[1:]: continue

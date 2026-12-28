@@ -1,4 +1,4 @@
-// Outputs, quizzes, exercises and references for the El Niño in Bogotá series.
+// Outputs, quizzes, exercises and references for the El Niño in Colombia and Ecuador series.
 // Every output was produced by running the code shown next to it.
 import type { Extra } from "../series/SeriesTutorial";
 
@@ -179,6 +179,55 @@ export const EXTRAS: Record<string, Extra> = {
       },
       {
         "text": "Saldarriaga Orozco, G. J. (2012). Sensibilidad de la contaminación fotoquímica en Bogotá a la Oscilación del Sur El Niño (ENSO). MSc thesis, Universidad Nacional de Colombia."
+      }
+    ]
+  },
+  "nino-rain": {
+    "output": "1. Whole years, in % of normal\n   1983  coast  188   amazon  104   strong El Nino\n   1998  coast  207   amazon   98   strong El Nino\n   2016  coast   93   amazon   89   strong El Nino\n   2017  coast  158   amazon  111   coast warm, Pacific not\n   2025  coast  150   amazon  109   no El Nino\n2. Extra rain on the coast for each extra degree in the sea (1981-2010)\n   January to May     68 mm per month\n   July to November    9 mm per month\n3. September to November 2026, in % of normal\n   coast 293, amazon 85",
+    "quiz": [
+      {
+        "q": "Why does one extra degree bring much more rain in March than in September?",
+        "options": [
+          "Because the sea is already warm in March, so storms form easily",
+          "Because the satellites measure the rain only in the wet season",
+          "Because El Niño always starts in March and ends in September"
+        ],
+        "answer": 0,
+        "why": "In September the water off Ecuador is usually too cool for big storms, even with a degree more."
+      },
+      {
+        "q": "The news says that a strong El Niño is active in the central Pacific. What do you check for Guayaquil?",
+        "options": [
+          "Nothing else, because a strong event always floods the coast",
+          "The rain in the Amazon, because it arrives at the coast later",
+          "The sea next to the coast, because 2016 was strong but not wet"
+        ],
+        "answer": 2,
+        "why": "Niño 3.4 defines the event. Niño 1+2 is the water that feeds the storms of the coast."
+      }
+    ],
+    "exercise": {
+      "title": "Does a wet spring warn of a flood?",
+      "task": "September to November 2026 was very wet on the coast. For every year since 1981, compare the rain of those three months with the rain of the next January to May, both in % of normal. Look from both sides: what followed the wettest springs, and what came before the wettest seasons?",
+      "solution": "# Continues from the example above: rain and normal are already loaded\nwet = []\nfor y in range(1981, 2026):\n    spring = 100*rain.coast[f\"{y}-09\":f\"{y}-11\"].sum()/normal.coast.loc[9:11].sum()\n    season = 100*rain.coast[f\"{y+1}-01\":f\"{y+1}-05\"].sum()/normal.coast.loc[1:5].sum()\n    wet.append((y, spring, season))\nwet = pd.DataFrame(wet, columns=[\"year\", \"spring\", \"season\"]).set_index(\"year\")\nprint(\"Wettest September to November, and the season that followed\")\nfor y, r in wet.nlargest(5, \"spring\").iterrows(): print(f\"  {y}: {r.spring:3.0f}%  then {r.season:3.0f}%\")\nprint(\"Wettest seasons, and the September to November before\")\nfor y, r in wet.nlargest(5, \"season\").iterrows(): print(f\"  {y+1}: {r.season:3.0f}%  after {r.spring:3.0f}%\")",
+      "output": "Wettest September to November, and the season that followed\n  1997: 290%  then 226%\n  2023: 190%  then 116%\n  1983: 154%  then 101%\n  1982: 146%  then 182%\n  2019: 144%  then  95%\nWettest seasons, and the September to November before\n  1998: 226%  after 290%\n  1983: 182%  after 146%\n  2023: 177%  after  97%\n  2017: 172%  after  90%\n  2025: 164%  after  92%",
+      "note": "1997 and 1982 look like perfect warnings. But after the wet months of 2023, 1983 and 2019 the season was close to normal. And three of the five wettest seasons came after a normal or slightly dry September to November. Two famous cases are a memory, not a forecast. (In the southern half of Ecuador these months are spring.)"
+    },
+    "refs": [
+      {
+        "text": "Thielen, D. R., et al. (2023). Effect of extreme El Niño events on the precipitation of Ecuador. Natural Hazards and Earth System Sciences, 23, 1507–1527.",
+        "doi": "10.5194/nhess-23-1507-2023"
+      },
+      {
+        "text": "Funk, C., et al. (2015). The climate hazards infrared precipitation with stations: a new environmental record for monitoring extremes. Scientific Data, 2, 150066.",
+        "doi": "10.1038/sdata.2015.66"
+      },
+      {
+        "text": "Garreaud, R. D. (2018). A plausible atmospheric trigger for the 2017 coastal El Niño. International Journal of Climatology, 38, e1296–e1302.",
+        "doi": "10.1002/joc.5426"
+      },
+      {
+        "text": "Rain data: CHIRPS v2.0, Climate Hazards Center, UC Santa Barbara, averaged by region in Google Earth Engine."
       }
     ]
   }

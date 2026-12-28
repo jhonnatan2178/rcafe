@@ -184,6 +184,17 @@ def nino_air_map(id):
 
 # ── SQL: results of postgis.sh ──────────────────────────────────────────────
 @fig_
+def nino_rain_map(id):
+    fig, ax = axes(5.6, w=6.6); base_map(ax, (-86, -10.5, -72.5, 6.5)); d = ne("ne_10m_admin_1_states_provinces"); d = d[d.admin == "Ecuador"]
+    coast = ["Esmeraldas", "Manabi", "Santa Elena", "Guayas", "Los Rios", "El Oro"]; amazon = ["Sucumbios", "Orellana", "Napo", "Pastaza", "Morona Santiago", "Zamora Chinchipe"]
+    import unicodedata; n = d.name.map(lambda q: unicodedata.normalize("NFD", q).encode("ascii", "ignore").decode())
+    print(sorted(n)); assert n.isin(coast).sum() == 6 and n.isin(amazon).sum() == 6
+    d[n.isin(coast)].plot(ax=ax, color="#93C5FD", edgecolor="white", linewidth=.7); d[n.isin(amazon)].plot(ax=ax, color="#A7D7A9", edgecolor="white", linewidth=.7)
+    ax.add_patch(Rectangle((-90, -10), 10, 10, fc=RED, ec="none", alpha=.12)); ax.plot([-86, -80, -80, -86], [0, 0, -10, -10], color=RED, lw=1.8)
+    halo(ax.text(-83.2, -5.6, "Niño 1+2\n(continues west)", color=RED, weight="semibold", ha="center")); halo(ax.text(-81.4, .9, "Coast", color="#1D4ED8", weight="semibold", ha="right")); halo(ax.text(-74.9, -2.6, "Amazon", color="#166534", weight="semibold", ha="left"))
+    place(ax, -79.9, -2.19, "Guayaquil", -8, -3, "right", INK); place(ax, -78.5, -.2, "Quito", 7, 4, color=INK); place(ax, -74.07, 4.65, "Bogotá", -8, 0, "right", INK); return fig
+
+@fig_
 def sql_basics_to_expert(id):
     import pandas as pd; d = pd.read_csv(CACHE / "window.csv", parse_dates=["sample_date"]); d = d[d.station_id == 7]; fig, ax = axes(3.4)
     ax.plot(d.sample_date, d.tss_mgl, "o", color=GREY, ms=6, label="tss_mgl: each row"); ax.plot(d.sample_date, d.rolling_avg_3, color="#1D4ED8", lw=2.8, label="rolling_avg_3: this row and the two before")

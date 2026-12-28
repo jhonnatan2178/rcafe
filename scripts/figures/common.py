@@ -36,9 +36,11 @@ def save(fig, name):
 def run(tutorial, setup=None, verify=True, code=None):
     """Run a tutorial's own code and return its variables. Fails if the printed output is not the one on the site."""
     item = json.loads((CACHE / "code.json").read_text())[tutorial]
+    source = code or item["code"]           # read the data files of this repository from disk
+    source = source.replace("https://raw.githubusercontent.com/jhonnatan2178/rcafe/main", str(HERE.parents[1]))
     names, printed = dict(setup or {}), io.StringIO()
     with contextlib.redirect_stdout(printed), plt.rc_context({"figure.constrained_layout.use": False}):
-        exec(compile(code or item["code"], tutorial, "exec"), names)
+        exec(compile(source, tutorial, "exec"), names)
     names["_printed"] = printed.getvalue()
     clean = lambda s: [l.rstrip() for l in s.strip().splitlines()]
     if verify and clean(names["_printed"]) != clean(item["output"]):
