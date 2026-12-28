@@ -9,7 +9,7 @@ function TutorialsPage() {
   const categories = Array.from(
     new Set(
       TUTORIALS
-        .filter(t => !(t.category in SERIES))
+        .filter(t => (SERIES[t.category]?.path ?? "/tutorials") === "/tutorials")
         .map(t => t.category)
     )
   );
