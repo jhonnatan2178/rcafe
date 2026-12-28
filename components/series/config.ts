@@ -17,7 +17,7 @@ export const SERIES: Record<string, Series> = {
     path: "/tutorials", notebook: "case-mapocho-mine-spill.ipynb",
     colors: palette(["#F0FDFA", "#CCFBF1", "#99F6E4", "#5EEAD4", "#14B8A6", "#0F766E", "#0F766E", "#115E59"]),
   },
-  "El Niño in Bogotá": {
+  "El Niño in Colombia and Ecuador": {
     path: "/time-series", notebook: "el-nino-theory.ipynb",
     colors: palette(["#FEF2F2", "#FEE2E2", "#FECACA", "#FCA5A5", "#EF4444", "#B91C1C", "#B91C1C", "#991B1B"]),
   },

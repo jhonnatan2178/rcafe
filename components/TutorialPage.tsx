@@ -34,7 +34,7 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
 const SERIES_PAGES: Record<string, React.ComponentType<{ tutorial: (typeof TUTORIALS)[number] }>> = {
   "Risk & Decision Analysis": RiskTutorial,
   "Time Series & Remote Sensing": TimeSeriesTutorial,
-  "El Niño in Bogotá": ElNinoTutorial,
+  "El Niño in Colombia and Ecuador": ElNinoTutorial,
   "Environmental Case Files": CaseTutorial,
 };
 
