@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function CopyButton({ targetId }) {
@@ -516,6 +517,7 @@ export default function CRSExplained() {
           Africa is approximately 14× larger in reality.
         </p>
         <AreaComparison />
+        <TutorialImages id="crs-explained" slot="intro" />
         <p style={s.p}>
           This kind of distortion can cause real errors if you use Mercator data for
           area-based analysis — comparing country sizes, estimating deforestation, or
@@ -528,6 +530,7 @@ export default function CRSExplained() {
         <h2 style={s.h2}>The three main CRS types — with code</h2>
         <p style={s.p}>Click each type to explore its properties and see real Python examples.</p>
         <CRSExplorer />
+        <TutorialImages id="crs-explained" slot="output" />
       </div>
 
       {/* EPSG table */}

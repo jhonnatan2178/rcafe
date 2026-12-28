@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 function CopyButton({ targetId }) {
   const [copied, setCopied] = useState(false);
@@ -425,6 +426,7 @@ export default function PyqgisAI() {
           day. Skip ahead to Part 2 if these are already familiar.
         </p>
         <BasicsStepper />
+        <TutorialImages id="pyqgis-ai" slot="output" />
         <Callout type="tip">
           <strong>Spatial SQL, briefly:</strong> once a project outgrows shapefiles,
           QGIS's DB Manager connects directly to PostGIS — spatial SQL functions like{" "}

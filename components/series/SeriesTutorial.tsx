@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { TUTORIALS } from "../../constants";
 import type { TutorialSection } from "../../types";
 import { SERIES } from "./config";
+import TutorialImages from "../TutorialImages";
 
 export interface Extra {
   output: string;
@@ -81,6 +82,7 @@ export default function SeriesTutorial({ tutorial, figures, extras }: { tutorial
 
       <article className="max-w-4xl mx-auto py-16 px-6">
         <div className={PROSE} dangerouslySetInnerHTML={{ __html: before }} />
+        <TutorialImages id={tutorial.id} slot="intro" />
         {fig && (
           <section className="my-12 p-5 sm:p-8 bg-[color:var(--a50)] border border-[color:var(--a200)] rounded-xl">
             <h2 className="text-2xl font-bold text-slate-900 mb-4">{fig.title}</h2>
@@ -94,6 +96,7 @@ export default function SeriesTutorial({ tutorial, figures, extras }: { tutorial
           <p className="mt-2"><a href={COLAB + conf.notebook} target="_blank" rel="noopener noreferrer" className="text-[color:var(--a700)] font-semibold underline">Open the series notebook in Colab</a></p>
           <Code code={tutorial.codeSnippet.trim()} />
           {extra?.output && <Output text={extra.output} />}
+          <TutorialImages id={tutorial.id} slot="output" />
         </section>
 
         {extra && (

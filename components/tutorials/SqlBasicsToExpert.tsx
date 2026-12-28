@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from "react";
+import TutorialImages from "../TutorialImages";
 
 function CopyButton({ targetId }) {
   const [copied, setCopied] = useState(false);
@@ -442,6 +443,7 @@ export default function SqlBasicsToExpert() {
           like an analysis tool.
         </p>
         <Stepper steps={intermediateSteps} idPrefix="mid" />
+        <TutorialImages id="sql-basics-to-expert" slot="intro" />
       </div>
 
       {/* Part 3 */}
@@ -455,6 +457,7 @@ export default function SqlBasicsToExpert() {
           or once more than one person is writing to it at the same time.
         </p>
         <Stepper steps={advancedSteps} idPrefix="adv" />
+        <TutorialImages id="sql-basics-to-expert" slot="output" />
       </div>
 
       {/* Reference */}
